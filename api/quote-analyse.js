@@ -100,7 +100,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!process.env.SUPABASE_SERVICE_KEY || !process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'Server not configured' });
 
-  const { name, phone, email, qty, file, mimeType, payment_id } = req.body || {};
+  const { name, phone, email, qty, file, mimeType, payment_id, location } = req.body || {};
   // Logged-in app users send their Supabase token. We verify it and use their saved identity.
   let userId = null, mName = '', mPhone = '', mEmail = '';
   const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
@@ -120,6 +120,12 @@ export default async function handler(req, res) {
   if (file.length > 5.5 * 1024 * 1024) return res.status(400).json({ error: 'This file is too large. Please upload a file under 4 MB.' });
   const q = Math.max(1, Math.min(10000000, Math.round(Number(qty) || 0)));
   if (!q) return res.status(400).json({ error: 'Please enter the quantity you need.' });
+  // Where the quote is for. The app always sends it (state and city are required there); the website may skip it.
+  const loc = location && typeof location === 'object' ? location : {};
+  const locState = String(loc.state || '').trim().slice(0, 60), locCity = String(loc.city || '').trim().slice(0, 80);
+  const lat = Number(loc.lat), lng = Number(loc.lng);
+  const hasGps = Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0);
+  if (userId && (locState.length < 2 || locCity.length < 2)) return res.status(400).json({ error: 'Please tell us your city and state.' });
 
   const ip = String((req.headers['x-forwarded-for'] || '').split(',')[0] || '').trim() || null;
   try {
@@ -181,7 +187,7 @@ export default async function handler(req, res) {
     const raw = rawAll.slice(rawAll.indexOf('{'), rawAll.lastIndexOf('}') + 1);
     const analysis = clean(JSON.parse(raw));
 
-    const ins = await sb('quote_requests', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: n.slice(0, 80), phone: p.slice(0, 20), email: em.slice(0, 120), ip, user_id: userId, qty: q, file_kind: mimeType, analysis }) });
+    const ins = await sb('quote_requests', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: n.slice(0, 80), phone: p.slice(0, 20), email: em.slice(0, 120), ip, user_id: userId, state: locState || null, city: locCity || null, lat: hasGps ? lat : null, lng: hasGps ? lng : null, location_source: (locState || locCity) ? (hasGps ? 'gps' : 'typed') : null, qty: q, file_kind: mimeType, analysis }) });
     const row = await ins.json().catch(() => null);
     if (!ins.ok || !Array.isArray(row) || !row[0]) throw new Error('save failed');
     if (payRow) { // mark this payment as used up by this quote, so it cannot pay for a second one

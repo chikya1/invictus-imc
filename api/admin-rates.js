@@ -28,6 +28,15 @@ export default async function handler(req, res) {
   if (!process.env.SUPABASE_SERVICE_KEY) return res.status(500).json({ error: 'Server not configured' });
 
   try {
+    if (req.method === 'GET' && req.query && req.query.view === 'local') {
+      const city = String(req.query.city || '').trim().slice(0, 80), state = String(req.query.state || '').trim().slice(0, 60);
+      let q = 'local_rates?select=*&order=created_at.desc&limit=2000';
+      if (city) q += `&city=ilike.${encodeURIComponent(city)}`;
+      if (state) q += `&state=ilike.${encodeURIComponent(state)}`;
+      const r = await sb(q); const rows = await r.json().catch(() => null);
+      if (!r.ok || !Array.isArray(rows)) return res.status(500).json({ error: 'Could not load. Has the phase 15 SQL been run?' });
+      return res.status(200).json({ rows });
+    }
     if (req.method === 'GET') {
       const [m, s, src, runs, hist] = await Promise.all([
         sb('rate_materials?select=*&order=family.asc,key.asc'), sb('rate_settings?select=*&order=grp.asc,key.asc'),

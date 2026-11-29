@@ -765,6 +765,12 @@
           <div class="td-muted" style="font-size:11px;margin-top:6px;">A new material is priced like its family (metal or plastic) until we add rubber and glass processes.</div>
           <div class="section-header" style="margin-top:28px;"><div class="section-title">Live rate sources</div></div>
           <table class="admin-table"><thead><tr><th>Source</th><th>Terms checked</th><th>On</th><th>Last result</th><th>Last success</th><th>Message</th></tr></thead><tbody id="rates-src"></tbody></table>
+          <div class="section-header" style="margin-top:28px;"><div class="section-title">Local rates saved by users <span class="td-muted" style="font-size:11px;">(dated, never overwritten)</span></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <input class="form-input" id="lr-city" placeholder="Filter by city" style="width:170px;" /><input class="form-input" id="lr-state" placeholder="Filter by state" style="width:170px;" />
+            <button class="btn-add" onclick="ratesLocal()">Show</button><button class="btn-add" style="background:var(--surface);color:var(--gold);border:1px solid var(--gold-border);" onclick="ratesLocalCsv()">Download CSV</button>
+          </div>
+          <table class="admin-table"><thead><tr><th>Saved</th><th>City</th><th>State</th><th>Material</th><th>Process</th><th>Rate</th><th>Value</th><th>Unit</th></tr></thead><tbody id="rates-local"><tr><td colspan="8" class="table-empty">Press Show.</td></tr></tbody></table>
           <div class="section-header" style="margin-top:28px;"><div class="section-title">Recent changes</div></div>
           <table class="admin-table"><thead><tr><th>When</th><th>Type</th><th>Item</th><th>New value</th><th>Source</th></tr></thead><tbody id="rates-hist"></tbody></table>
         </div>
@@ -1679,6 +1685,23 @@
       err.textContent = e.message;
       RATES_KEY = ''; try { sessionStorage.removeItem('imc_rates_key'); } catch (x) {}
     }
+  }
+  let LOCAL_ROWS = [];
+  async function ratesLocal() {
+    const q = new URLSearchParams({ view: 'local', city: document.getElementById('lr-city').value.trim(), state: document.getElementById('lr-state').value.trim() });
+    try {
+      const r = await fetch('/api/admin-rates?' + q.toString(), { headers: { Authorization: 'Bearer ' + RATES_KEY } });
+      const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'Request failed');
+      LOCAL_ROWS = d.rows;
+      document.getElementById('rates-local').innerHTML = LOCAL_ROWS.map(x => `<tr><td class="td-muted" style="font-size:11px;">${rWhen(x.created_at)}</td><td>${rEsc(x.city)}</td><td>${rEsc(x.state)}</td><td>${rEsc(x.material_key)}</td><td>${rEsc(x.process)}</td><td>${rEsc(x.label || x.rate_key)}</td><td>${Number(x.value)}</td><td>${rEsc(x.unit)}</td></tr>`).join('') || '<tr><td colspan="8" class="table-empty">No local rates yet.</td></tr>';
+    } catch (e) { alert(e.message); }
+  }
+  function ratesLocalCsv() {
+    if (!LOCAL_ROWS.length) return alert('Press Show first.');
+    const cols = ['created_at','state','city','lat','lng','material_key','process','rate_key','label','value','unit','user_id','card_id'];
+    const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const csv = [cols.join(',')].concat(LOCAL_ROWS.map(r => cols.map(c => esc(r[c])).join(','))).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'local-rates.csv'; a.click();
   }
   async function ratesSave(kind, key, inputId) {
     try { await ratesApi('POST', { action: 'set_rate', kind, key, value: document.getElementById(inputId).value }); await loadRates(); }
