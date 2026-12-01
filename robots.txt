@@ -5,7 +5,7 @@ Allow: /
 Allow: /the-opportunity
 Allow: /buyers-club
 Allow: /manufacturers-club
-Allow: /product-analyser
+Allow: /quote-estimator
 
 # Exclude portal and admin
 Disallow: /admin
