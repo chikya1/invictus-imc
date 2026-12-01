@@ -50,7 +50,7 @@ Be specific and accurate. Use real Indian industrial clusters (Pune-PCMC, Bengal
       },
       body: JSON.stringify({
         model: 'claude-sonnet-5-5',
-        max_tokens: 2000,
+        max_tokens: 6000,
         messages: [{
           role: 'user',
           content: [
@@ -77,11 +77,17 @@ Be specific and accurate. Use real Indian industrial clusters (Pune-PCMC, Bengal
     }
 
     const anthropicData = await response.json();
-    const rawText = anthropicData.content[0].text.trim();
+    const rawText = (anthropicData.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
+    if (anthropicData.stop_reason === 'max_tokens') console.error('Analysis cut off at max_tokens');
 
-    // Parse JSON — strip any accidental markdown fences
-    const clean = rawText.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
-    const result = JSON.parse(clean);
+    // Take everything from the first { to the last }, ignoring any text or code fences around it
+    const start = rawText.indexOf('{');
+    const end = rawText.lastIndexOf('}');
+    if (start === -1 || end <= start) {
+      console.error('No JSON in reply. stop_reason:', anthropicData.stop_reason, 'start of reply:', rawText.slice(0, 300));
+      return res.status(500).json({ error: 'Could not read the analysis. Please try again.' });
+    }
+    const result = JSON.parse(rawText.slice(start, end + 1));
 
     return res.status(200).json(result);
 
