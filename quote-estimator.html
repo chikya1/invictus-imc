@@ -105,6 +105,13 @@
       .drop { padding:22px 14px; }
       .actions { position:sticky; bottom:0; background:#fff; padding:10px 0 12px; border-top:1px solid var(--border); display:flex; flex-direction:column-reverse; gap:8px; z-index:5; } .actions .btn { margin:0; } }
     @media print { .info, .cta, .foot, .topbar, .hero, .steps, .noprint, .btn, #stepUpload, #stepReview, #stepOptions { display:none !important; } .only-print { display:block; } body { background:#fff; } .panel { border:1px solid #ccc; } .split { grid-template-columns:1fr 1fr; } }
+    .proc { display:grid; grid-template-columns:1fr auto; gap:2px 12px; width:100%; text-align:left; font-family:var(--sans); background:var(--white); border:1px solid var(--border); padding:12px 14px; margin-top:8px; cursor:pointer; color:var(--ink); }
+    .proc:hover { border-color:var(--gold-border); } .proc.on { border-color:var(--gold); border-left:3px solid var(--gold); background:var(--gold-dim); }
+    .proc:disabled { cursor:not-allowed; opacity:.7; }
+    .proc .pn { font-size:13px; font-weight:600; } .proc .pn em { font-style:normal; font-size:9px; letter-spacing:1px; text-transform:uppercase; background:var(--gold); color:var(--void); padding:2px 6px; margin-left:8px; }
+    .proc .pp { font-family:var(--serif); font-size:20px; text-align:right; } .proc .pp small { font-family:var(--sans); font-size:10px; color:var(--mid); }
+    .proc .pl { grid-column:1 / 3; font-size:11px; color:var(--mid); font-weight:300; }
+    .proc .pl.low { color:var(--red); }
     .info { background:var(--white); border-top:1px solid var(--border); padding:48px 24px; }
     .info.alt { background:var(--ivory); }
     .info h2 { font-size:30px; margin-bottom:8px; }
@@ -204,13 +211,28 @@
           <div class="big" style="font-size:28px" id="qTotal"></div>
           <div class="bk" id="qBk" style="margin-top:14px"></div>
         </div>
-        <div class="panel noprint"><span class="label-top">Change the numbers</span><p class="muted">Use your own rates, discounts and local prices. The estimate updates as you type.</p>
+        <div class="panel noprint" id="procPanel"><span class="label-top">Manufacturing process</span><p class="muted" id="procHelp">The best process can change with quantity. Switch any time before you finalise and the price updates.</p><div id="procList"></div></div>
+        <div class="panel noprint" id="numPanel"><span class="label-top">Change the numbers</span><p class="muted">Use your own rates, discounts and local prices. The estimate updates as you type.</p>
           <div class="row"><div><label for="qQtyIn">Quantity</label></div><input class="f" id="qQtyIn" type="number" min="1" /></div>
           <div id="qInputs"></div>
         </div>
-        <div class="panel noprint">
-          <button class="btn" id="printBtn" type="button" style="margin-top:0;width:100%">Save as PDF / Print</button>
-          <a class="btn alt" href="/buyers-club" style="display:block;text-align:center;text-decoration:none;margin:10px 0 0;width:100%">Get real quotes from manufacturers</a>
+        <div class="panel noprint" id="finPanel">
+          <div id="finStart">
+            <span class="label-top">Happy with this quote?</span>
+            <p class="muted">You can change the process, quantity and numbers until you finalise. Downloading the quote finalises it. The values you download are final.</p>
+            <button class="btn" id="finBtn" type="button" style="margin-top:12px;width:100%">Finalise and download quote</button>
+          </div>
+          <div id="finConfirm" class="hide">
+            <div class="banner warn" style="margin-top:0"><strong>Please confirm.</strong> After you finalise, you cannot change the process, quantity or any number in this quote. The PDF you download is the final value.</div>
+            <button class="btn" id="finYes" type="button" style="margin-top:12px;width:100%">Yes, finalise and download</button>
+            <button class="btn alt" id="finNo" type="button" style="margin:10px 0 0;width:100%">Keep editing</button>
+          </div>
+          <div id="finDone" class="hide">
+            <div class="banner ok" style="margin-top:0"><strong>Final quote.</strong> <span id="finRef"></span> This quote is locked.</div>
+            <button class="btn" id="printBtn" type="button" style="margin-top:12px;width:100%">Download again</button>
+            <button class="btn alt" id="newBtn" type="button" style="margin:10px 0 0;width:100%">Start a new quote</button>
+          </div>
+          <a class="btn alt" href="/buyers-club" style="display:block;text-align:center;text-decoration:none;margin:14px 0 0;width:100%">Get real quotes from manufacturers</a>
           <p class="muted" style="margin-top:12px">Indicative estimate based on typical Indian ex-factory rates. Not a manufacturer quote. Actual prices depend on design, grade, supplier and tooling.</p>
         </div>
       </div>
@@ -267,7 +289,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2,minimumFractionDigits:2});
 const inr0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const S={id:null,qty:0,analysis:null,materials:[],overrides:{},result:null,selected:null,edited:false,file:null,mime:null,timer:null};
+const S={id:null,qty:0,analysis:null,materials:[],overrides:{},result:null,selected:null,edited:false,final:false,file:null,mime:null,timer:null};
 
 function setStep(n){ ['stepUpload','stepReview','stepOptions','stepQuote'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));
   [1,2,3,4].forEach(i=>{const e=$('s'+i);e.className=i===n?'on':(i<n?'done':'');}); window.scrollTo({top:0,behavior:'smooth'}); }
@@ -473,20 +495,56 @@ function renderQuote(){
   $('qTlText').textContent='About '+L.total+' days: '+(L.tooling?'tooling '+L.tooling+'d, ':'')+'production '+L.production+'d, finishing '+L.finishing+'d, shipping '+L.shipping+'d. Assumes one machine or line; more capacity shortens production.';
   $('qCurve').innerHTML='<tr><th>Quantity</th><th>Per piece</th></tr>'+(R.curve||[]).map(c=>`<tr class="${c.qty===S.qty?'cur':''}"><td>${c.qty.toLocaleString('en-IN')}${c.qty===S.qty?' (yours)':''}</td><td>${c.unit==null?'Not suitable':inr(c.unit)}</td></tr>`).join('');
   $('qNotes').innerHTML=(o.notes||[]).map(n=>`<div class="banner warn">${esc(n)}</div>`).join('');
-  $('qQtyIn').value=S.qty;
+  $('qQtyIn').value=S.qty; renderProcs(); lockUI();
   if(!$('qInputs').dataset.proc||$('qInputs').dataset.proc!==S.selected){
     $('qInputs').dataset.proc=S.selected;
     $('qInputs').innerHTML=o.inputs.map(i=>`<div class="row"><div><label for="in_${esc(i.key)}">${esc(i.label)}</label><small>${esc(i.unit)}</small></div><input class="f" id="in_${esc(i.key)}" data-key="${esc(i.key)}" data-def="${o.values[i.key]}" type="number" min="0" step="any" value="${Math.round(o.values[i.key]*100)/100}"></div>`).join('');
     $('qInputs').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{
+      if(S.final) return;
       inp.classList.toggle('edited',Math.abs(parseFloat(inp.value)-parseFloat(inp.dataset.def))>1e-9);
       const ov=S.overrides[S.selected]||(S.overrides[S.selected]={}); const v=parseFloat(inp.value);
       if(isFinite(v)&&v>=0) ov[inp.dataset.key]=v; S.edited=true; later();
     }));
   }
 }
-$('qQtyIn').addEventListener('input',()=>{ const v=parseInt($('qQtyIn').value,10); if(v>0){S.qty=v;S.edited=true;later();} });
-function later(){ clearTimeout(S.timer); S.timer=setTimeout(async()=>{ const d=await calc(S.selected); if(d) renderQuote(); },350); }
-$('printBtn').onclick=()=>{ $('printMeta').textContent='Reference '+String(S.id||'').slice(0,8).toUpperCase()+' · '+new Date().toLocaleDateString('en-IN')+' · Indicative estimate, not a binding quote. invictusimc.com'; window.print(); };
+$('qQtyIn').addEventListener('input',()=>{ if(S.final) return; const v=parseInt($('qQtyIn').value,10); if(v>0){S.qty=v;S.edited=true;later();} });
+function later(){ if(S.final) return; clearTimeout(S.timer); S.timer=setTimeout(async()=>{ const d=await calc(S.selected); if(d) renderQuote(); },350); }
+/* ---------- switch process on the quote screen ---------- */
+function renderProcs(){
+  const R=S.result; if(!R) return;
+  const sorted=R.options.slice().sort((a,b)=>(b.recommended-a.recommended)||(b.fit-a.fit)||(a.unit-b.unit));
+  $('procList').innerHTML=sorted.map(o=>{const f=fitNote(o);return `<button type="button" class="proc ${o.id===S.selected?'on':''}" data-id="${esc(o.id)}" ${S.final?'disabled':''}><span class="pn">${esc(o.name)}${o.recommended?'<em>Best fit</em>':''}</span><span class="pp">${inr(o.unit)} <small>/ piece</small></span><span class="pl ${f[1]}">${o.lead.total} days · ${f[0]}</span></button>`;}).join('');
+  $('procList').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>switchProc(b.dataset.id));
+}
+async function switchProc(id){
+  if(S.final||id===S.selected) return;
+  S.selected=id; renderQuote();
+  const d=await calc(id); if(d&&!S.final) renderQuote();
+}
+function lockUI(){
+  const on=S.final;
+  $('qQtyIn').disabled=on; $('qInputs').querySelectorAll('input').forEach(i=>i.disabled=on);
+  $('qBack').classList.toggle('hide',on);
+  $('procHelp').textContent=on?'This quote is final. The process cannot be changed.':'The best process can change with quantity. Switch any time before you finalise and the price updates.';
+}
+
+/* ---------- finalise and download ---------- */
+function showFin(which){ ['finStart','finConfirm','finDone'].forEach(id=>$(id).classList.toggle('hide',id!==which)); }
+function doPrint(){ $('printMeta').textContent='FINAL QUOTE · Reference '+String(S.id||'').slice(0,8).toUpperCase()+' · '+new Date().toLocaleDateString('en-IN')+' · Indicative estimate, not a binding quote. invictusimc.com'; window.print(); }
+$('finBtn').onclick=()=>showFin('finConfirm');
+$('finNo').onclick=()=>showFin('finStart');
+$('finYes').onclick=async()=>{
+  $('finYes').disabled=true;
+  clearTimeout(S.timer);
+  const d=await calc(S.selected);
+  $('finYes').disabled=false;
+  if(!d){ return; }
+  S.final=true; renderQuote();
+  $('finRef').textContent='Reference '+String(S.id||'').slice(0,8).toUpperCase()+'.';
+  showFin('finDone'); doPrint();
+};
+$('printBtn').onclick=()=>{ if(S.final) doPrint(); };
+$('newBtn').onclick=()=>{ location.reload(); };
 </script>
 </body>
 </html>
