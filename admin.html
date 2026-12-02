@@ -535,6 +535,10 @@
           <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4" r="3" stroke="currentColor" stroke-width="1"/><path d="M1 13C1 10.24 3.69 8 7 8C10.31 8 13 10.24 13 13" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
           Buyers
         </div>
+        <div class="sidebar-link" onclick="showTab('buyer-accounts', this)">
+          <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4" r="3" stroke="currentColor" stroke-width="1"/><path d="M1 13C1 10.24 3.69 8 7 8C10.31 8 13 10.24 13 13" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M11 2v4M9 4h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          Buyer Accounts
+        </div>
         <div class="sidebar-link" onclick="showTab('projects', this)">
           <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
           Project Acceptance
@@ -798,6 +802,37 @@
       </div>
 
       <!-- BUYERS MEMBER TAB -->
+      <div class="tab-panel" id="tab-buyer-accounts">
+        <div class="page-title">Buyer <em>Accounts</em></div>
+        <div class="page-subtitle">Create an account for a customer who does not want to sign up themselves. You get a working login to share with them. They log in at invictusimc.com/my-account as a buyer.</div>
+        <div id="ba-lock" style="max-width:420px;margin:18px 0;">
+          <label class="form-label" style="display:block;margin-bottom:6px;">Admin key (the ADMIN_API_KEY you set in Vercel)</label>
+          <input type="password" class="form-input" id="ba-key" placeholder="Paste admin key" onkeydown="if(event.key==='Enter') baUnlock()" />
+          <button class="btn-add" style="margin-top:10px;" onclick="baUnlock()">Unlock</button>
+          <div id="ba-err" style="color:#C0504D;font-size:12px;margin-top:8px;"></div>
+        </div>
+        <div id="ba-body" style="display:none;">
+          <div class="section-header"><div class="section-title">Create a buyer account</div></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-width:900px;">
+            <input class="form-input" id="ba-company" placeholder="Company name *" maxlength="120" />
+            <input class="form-input" id="ba-contact" placeholder="Contact person" maxlength="80" />
+            <input class="form-input" id="ba-mobile" placeholder="Mobile (10 digits) *" maxlength="15" inputmode="numeric" />
+            <input class="form-input" id="ba-email" placeholder="Email" maxlength="120" />
+            <input class="form-input" id="ba-city" placeholder="City" maxlength="80" />
+            <input class="form-input" id="ba-state" placeholder="State" maxlength="60" />
+          </div>
+          <button class="btn-add" style="margin-top:12px;" onclick="baCreate()">Create account and generate login</button>
+          <div id="ba-msg" style="font-size:12px;margin-top:8px;color:#C0504D;"></div>
+          <div id="ba-result" style="display:none;margin:16px 0;max-width:700px;padding:16px;border:1px solid var(--gold);background:rgba(200,134,10,.06);">
+            <div style="font-weight:600;margin-bottom:6px;">Login details (shown only once, copy them now)</div>
+            <textarea id="ba-text" class="form-input" rows="7" readonly style="width:100%;font-family:monospace;font-size:12px;"></textarea>
+            <button class="btn-edit" style="margin-top:8px;" onclick="baCopy()">Copy message</button>
+          </div>
+          <div class="section-header" style="margin-top:28px;"><div class="section-title">Accounts created by Invictus</div></div>
+          <table class="admin-table"><thead><tr><th>Company</th><th>Contact</th><th>Mobile</th><th>Email</th><th>City</th><th>Last login</th><th>Actions</th></tr></thead><tbody id="ba-rows"></tbody></table>
+        </div>
+      </div>
+
       <div class="tab-panel" id="tab-buyers">
         <div class="page-title">Buyers <em>Club</em></div>
         <div class="page-subtitle">All membership applications from the Buyers Club form.</div>
@@ -1586,6 +1621,7 @@
     if (name === 'leads-mfg') loadLeads('manufacturer');
     if (name === 'quote-leads') loadQuoteLeads();
     if (name === 'rates') loadRates();
+    if (name === 'buyer-accounts') baLoad();
     if (name === 'projects') loadAcceptanceProjects();
     if (name === 'project-mgmt') loadMgmtProjects();
     if (name === 'archived') loadArchivedProjects();
@@ -1636,6 +1672,55 @@
     } catch (e) {
       tbody.innerHTML = '<tr><td colspan="11" class="table-empty">Could not load quote leads. Has the Phase 8 SQL been run in Supabase?</td></tr>';
     }
+  }
+  // ---------- Buyer Accounts tab ----------
+  async function baApi(method, body) {
+    const r = await fetch('/api/admin-buyers', { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RATES_KEY }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  function baUnlock() {
+    RATES_KEY = document.getElementById('ba-key').value.trim();
+    try { sessionStorage.setItem('imc_rates_key', RATES_KEY); } catch (e) {}
+    baLoad();
+  }
+  async function baLoad() {
+    if (!RATES_KEY) return;
+    const err = document.getElementById('ba-err'); err.textContent = '';
+    try {
+      const d = await baApi('GET');
+      document.getElementById('ba-lock').style.display = 'none';
+      document.getElementById('ba-body').style.display = 'block';
+      document.getElementById('ba-rows').innerHTML = d.rows.length ? d.rows.map(x => `<tr><td><strong>${rEsc(x.company_name)}</strong></td><td>${rEsc(x.poc_name || '')}</td><td>${rEsc(x.poc_phone)}</td><td>${rEsc(x.poc_email || '')}</td><td>${rEsc(x.city || '')}</td><td class="td-muted" style="font-size:11px;">${x.last_login ? rWhen(x.last_login) : 'Never'}</td><td><button class="btn-edit" onclick="baReset(${Number(x.id)})">Reset password</button></td></tr>`).join('') : '<tr><td colspan="7" class="td-muted">No accounts yet.</td></tr>';
+    } catch (e) {
+      document.getElementById('ba-lock').style.display = 'block';
+      document.getElementById('ba-body').style.display = 'none';
+      err.textContent = e.message; RATES_KEY = ''; try { sessionStorage.removeItem('imc_rates_key'); } catch (x) {}
+    }
+  }
+  function baShow(d) {
+    const t = `Hello,\n\nYour Invictus IMC account is ready.\n\nWebsite: https://www.invictusimc.com/my-account\n(choose Buyer, then Login)\nCompany: ${d.company}\nLogin: ${d.mobile}${d.email ? ' or ' + d.email : ''}\nPassword: ${d.password}\n\nPlease keep this private.\nInvictus IMC`;
+    document.getElementById('ba-text').value = t.replace(/\\n/g, '\n');
+    document.getElementById('ba-result').style.display = 'block';
+  }
+  async function baCreate() {
+    const msg = document.getElementById('ba-msg'); msg.textContent = '';
+    const v = id => document.getElementById(id).value.trim();
+    try {
+      const d = await baApi('POST', { action: 'create', company: v('ba-company'), contact: v('ba-contact'), mobile: v('ba-mobile'), email: v('ba-email'), city: v('ba-city'), state: v('ba-state') });
+      baShow(d);
+      ['ba-company','ba-contact','ba-mobile','ba-email','ba-city','ba-state'].forEach(id => document.getElementById(id).value = '');
+      baLoad();
+    } catch (e) { msg.textContent = e.message; }
+  }
+  async function baReset(id) {
+    if (!confirm('Generate a new password for this account? The old one stops working.')) return;
+    try { baShow(await baApi('POST', { action: 'reset_password', id })); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { alert(e.message); }
+  }
+  function baCopy() {
+    const t = document.getElementById('ba-text'); t.select();
+    try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
   }
   // ---------- Rates tab ----------
   let RATES_KEY = '';
