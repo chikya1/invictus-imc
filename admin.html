@@ -439,9 +439,9 @@
     <div class="login-logo">Invictus IMC</div>
     <div class="login-sub">Admin Control Panel</div>
     <label class="login-label">Password</label>
-    <input type="password" class="login-input" id="pwd" placeholder="Enter admin password" onkeydown="if(event.key==='Enter') doLogin()" />
+    <input type="password" class="login-input" id="pwd" placeholder="Enter admin key" onkeydown="if(event.key==='Enter') doLogin()" />
     <button class="login-btn" onclick="doLogin()">Authenticate</button>
-    <div class="login-error" id="login-error">Access denied. Incorrect password.</div>
+    <div class="login-error" id="login-error">Access denied. Incorrect key.</div>
     
   </div>
 </div>
@@ -1604,7 +1604,6 @@
   }
   document.addEventListener('DOMContentLoaded', initSupa);
 
-  const ADMIN_PASS = 'Doofenshmirtz@56';
   const MI_KEY = 'imc_mi_data';
   const REQ_KEY = 'imc_req_data';
 
@@ -1633,8 +1632,16 @@
 
   // AUTH
   async function doLogin() {
-    const pwd = document.getElementById('pwd').value;
-    if (pwd === ADMIN_PASS) {
+    const pwd = document.getElementById('pwd').value.trim();
+    const err = document.getElementById('login-error'); err.style.display = 'none';
+    let ok = false;
+    try {
+      const r = await fetch('/api/admin-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: pwd }) });
+      ok = r.ok;
+      if (!r.ok && r.status !== 401) { const d = await r.json().catch(() => ({})); err.textContent = d.error || 'Login service unavailable.'; }
+    } catch (e) { err.textContent = 'Could not reach the server.'; }
+    if (ok) {
+      RATES_KEY = pwd; try { sessionStorage.setItem('imc_rates_key', pwd); } catch (e) {}
       if (!_supa) initSupa();
       document.getElementById('login-screen').style.display = 'none';
       document.getElementById('admin-app').style.display = 'block';
@@ -1645,7 +1652,7 @@
       renderBuyerApps();
       await syncFromSupabase();
     } else {
-      document.getElementById('login-error').style.display = 'block';
+      err.style.display = 'block';
     }
   }
 
