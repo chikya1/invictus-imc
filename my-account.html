@@ -97,6 +97,8 @@
     .img-lightbox-close { position: absolute; top: 20px; right: 28px; font-size: 28px; color: #fff; cursor: pointer; background: none; border: none; line-height: 1; }
     .bid-thumb { width: 56px; height: 56px; object-fit: contain; background: #f8f8f8; border: 1px solid var(--border); cursor: pointer; flex-shrink: 0; }
   </style>
+<script src="/order-files.js"></script>
+<script src="/show-password.js" defer></script>
 </head>
 <body>
 
@@ -633,8 +635,8 @@
             <textarea class="field-input" id="bo-details" rows="3" placeholder="Any certifications, tolerances, surface finish requirements..."></textarea>
             <label class="field-label">Bid Deadline <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(optional — leave blank to keep this open until you close it yourself)</span></label>
             <input type="date" class="field-input" id="bo-deadline" />
-            <label class="field-label" id="bo-drawing-label">Technical Drawing * <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(image or PDF)</span></label>
-            <input type="file" class="field-input" id="bo-drawing" accept="image/*,.pdf" style="padding:8px;" />
+            <label class="field-label" id="bo-drawing-label">Drawings and files * <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(1 required, up to 5: images, PDF, STEP, DWG and more)</span></label>
+            <input type="file" class="field-input" id="bo-drawing" multiple accept="image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip" style="padding:8px;" />
             <div id="bo-current-drawing" style="font-size:11px;color:var(--ink-mid);margin-top:4px;"></div>
             <div id="bo-msg" class="msg"></div>
             <div style="display:flex;gap:10px;margin-top:16px;">
@@ -714,7 +716,7 @@
     const fileInput = document.getElementById('bo-drawing');
     if (fileInput) fileInput.value = '';
     document.getElementById('bo-current-drawing').innerHTML = '';
-    document.getElementById('bo-drawing-label').innerHTML = 'Technical Drawing * <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(image or PDF)</span>';
+    document.getElementById('bo-drawing-label').innerHTML = 'Drawings and files * <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(1 required, up to 5: images, PDF, STEP, DWG and more)</span>';
     document.getElementById('bo-form-title').textContent = 'Submit a Manufacturing Order';
     document.getElementById('bo-form-sub').textContent = 'Our team will review and publish your order within 48 hours. Manufacturers will then be able to bid on it.';
     document.getElementById('bo-submit-btn').textContent = 'Submit Order →';
@@ -812,7 +814,7 @@
     document.getElementById('bo-material').value = order.material || '';
     document.getElementById('bo-process').value = order.primary_process || '';
     document.getElementById('bo-details').value = order.additional_details || '';
-    document.getElementById('bo-drawing-label').innerHTML = 'Technical Drawing <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(leave blank to keep the current file)</span>';
+    document.getElementById('bo-drawing-label').innerHTML = 'Drawings and files <span style="font-size:9px;font-weight:400;color:var(--ink-mid);">(leave blank to keep the current files, or choose up to 5 new ones to replace them)</span>';
     document.getElementById('bo-current-drawing').innerHTML = order.drawing_url ? `Current file: <a href="${order.drawing_url}" target="_blank" style="color:var(--gold);">view drawing</a>` : '';
     document.getElementById('bo-form-title').textContent = 'Edit Manufacturing Order';
     document.getElementById('bo-form-sub').textContent = 'Changes will be reviewed again by our team before the order stays live.';
@@ -884,7 +886,8 @@
     if (!annual) { showMsg(msg, 'error', 'Annual quantity is required.'); return; }
     if (!material) { showMsg(msg, 'error', 'Material is required.'); return; }
     // Drawing is only mandatory when adding a new order — editing can keep the existing file
-    if (!editId && !fileInput?.files?.[0]) { showMsg(msg, 'error', 'Technical drawing is required.'); return; }
+    if (!editId && !fileInput?.files?.[0]) { showMsg(msg, 'error', 'Please add at least 1 drawing or file.'); return; }
+    { const fe = OrderFiles.check(fileInput?.files, false); if (fe) { showMsg(msg, 'error', fe); return; } }
 
     // New orders may cost money (admin-set pricing). Edits are always free.
     let paymentInfo = null;
@@ -898,18 +901,13 @@
     }
 
     try {
-      let drawingUrl = null;
+      let drawingUrl = null, uploadedFiles = null;
       if (fileInput?.files?.[0]) {
-        showMsg(msg, 'success', 'Uploading drawing...');
         const orderCodeForFile = editId ? ('EDIT-' + Date.now().toString(36).toUpperCase()) : ('IMC-' + Date.now().toString(36).toUpperCase().slice(-6));
-        const file = fileInput.files[0];
-        const ext = file.name.split('.').pop();
-        const fileName = `${orderCodeForFile}.${ext}`;
-        const uploadRes = await fetch(`${SUPA_URL}/storage/v1/object/order-drawings/${fileName}`, {
-          method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + SUPA_KEY, 'Content-Type': file.type }, body: file
-        });
-        if (uploadRes.ok) drawingUrl = `${SUPA_URL}/storage/v1/object/public/order-drawings/${fileName}`;
-        else { showMsg(msg, 'error', 'Drawing upload failed. Please try again.'); return; }
+        try {
+          uploadedFiles = await OrderFiles.upload(fileInput.files, orderCodeForFile, SUPA_URL, SUPA_KEY, (i, n) => showMsg(msg, 'success', `Uploading file ${i} of ${n}...`));
+        } catch (e) { showMsg(msg, 'error', e.message + '. Please try again.'); return; }
+        drawingUrl = OrderFiles.primaryUrl(uploadedFiles);
       }
 
       if (editId) {
@@ -920,7 +918,7 @@
           material, primary_process: process||null, additional_details: details||null, bid_deadline: deadline,
           review_status: 'pending_review', featured: false
         };
-        if (drawingUrl) body.drawing_url = drawingUrl;
+        if (drawingUrl) { body.drawing_url = drawingUrl; body.drawing_files = uploadedFiles; }
         const res = await fetch(`${SUPA_URL}/rest/v1/manufacturing_orders?id=eq.${editId}`, {
           method: 'PATCH', headers: { ...H, 'Prefer': 'return=minimal' }, body: JSON.stringify(body)
         });
@@ -944,7 +942,7 @@
           body: JSON.stringify({
             order_code: orderCode, slug, part_name: part, industry, annual_quantity: annual,
             monthly_quantity: monthly||null, material, primary_process: process||null,
-            additional_details: details||null, drawing_url: drawingUrl,
+            additional_details: details||null, drawing_url: drawingUrl, drawing_files: uploadedFiles,
             status: 'open', review_status: 'pending_review', buyer_id: parseInt(buyerId),
             ...(paymentInfo ? { payment_id: paymentInfo.payment_id, amount_paid: paymentInfo.amount } : {})
           })

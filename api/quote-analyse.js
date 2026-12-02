@@ -1,6 +1,7 @@
 // Step 1 of the quote platform: read an uploaded design with AI and return what it understood.
 // The AI never gives prices. Prices come from _quote-engine.js.
 import { MATERIALS, loadRates } from './_quote-engine.js';
+import { quoteSettings, priceFor } from './_quote-pricing.js';
 
 export const config = { api: { bodyParser: { sizeLimit: '6mb' } } };
 
@@ -154,14 +155,19 @@ export default async function handler(req, res) {
       const lr = await sb(`quote_requests?or=(${idParts.join(',')})&select=id`, { headers: { Prefer: 'count=exact', Range: '0-0' } });
       if (!lr.ok) throw new Error('limit check failed');
       const used = parseInt((lr.headers.get('content-range') || '0/0').split('/')[1], 10) || 0;
-      const rr = await sb(`pricing_rules?action=eq.quote_analysis&from_n=lte.${used + 1}&order=from_n.desc&limit=1&select=price`);
-      const rrows = await rr.json().catch(() => null);
-      if (!rr.ok || !Array.isArray(rrows)) throw new Error('price check failed');
-      const price = rrows.length ? Number(rrows[0].price) : 0;
+      let price;
+      const qset = await quoteSettings();
+      if (qset) price = priceFor(qset, used, !!userId);
+      else {
+        const rr = await sb(`pricing_rules?action=eq.quote_analysis&from_n=lte.${used + 1}&order=from_n.desc&limit=1&select=price`);
+        const rrows = await rr.json().catch(() => null);
+        if (!rr.ok || !Array.isArray(rrows)) throw new Error('price check failed');
+        price = rrows.length ? Number(rrows[0].price) : 0;
+      }
       if (price > 0) {
-        const appMsg = 'You have used your free quotes. Paid quotes inside the app are coming soon.';
+        const appMsg = 'Paid quotes inside the app are coming soon.';
         if (userId) return res.status(402).json({ error: appMsg, payment_required: true, price, used });
-        const webMsg = `You have used your ${used} free quote${used === 1 ? '' : 's'}. Each new quote costs \u20B9${price}.`;
+        const webMsg = `This quote costs \u20B9${price}.`;
         if (!payment_id || !/^[0-9a-f-]{36}$/i.test(String(payment_id))) return res.status(402).json({ error: webMsg, payment_required: true, price, used });
         const pr = await sb(`payments?id=eq.${payment_id}&action=eq.quote_analysis&status=eq.paid&order_ref=is.null&user_id=eq.${encodeURIComponent(em)}&select=id,amount_paise&limit=1`);
         const prows = await pr.json().catch(() => null);

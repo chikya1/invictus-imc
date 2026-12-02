@@ -1,3 +1,4 @@
+import { quoteSettings, priceFor } from './_quote-pricing.js';
 // Decides whether an action costs money for this user and, if so, creates a Razorpay order.
 // The price is computed HERE from pricing_rules - the browser never gets to say how much to charge.
 //
@@ -70,8 +71,12 @@ export default async function handler(req, res) {
       const lr = await sb(`quote_requests?or=(${parts.join(',')})&select=id`, { headers: { Prefer: 'count=exact', Range: '0-0' } });
       if (!lr.ok) throw new Error('Could not complete the check. Please try again.');
       const used = parseInt((lr.headers.get('content-range') || '0/0').split('/')[1], 10) || 0;
-      const rq = await sbJson(`pricing_rules?action=eq.quote_analysis&from_n=lte.${used + 1}&order=from_n.desc&limit=1&select=price`);
-      price = rq.length ? Number(rq[0].price) : 0;
+      const qset = await quoteSettings();
+      if (qset) price = priceFor(qset, used, false);
+      else {
+        const rq = await sbJson(`pricing_rules?action=eq.quote_analysis&from_n=lte.${used + 1}&order=from_n.desc&limit=1&select=price`);
+        price = rq.length ? Number(rq[0].price) : 0;
+      }
     } else {
       const rules = await sbJson(`pricing_rules?action=eq.${action}&order=from_n.asc&limit=1&select=price`);
       price = rules.length ? Number(rules[0].price) : 0;

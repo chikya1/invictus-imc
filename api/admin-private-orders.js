@@ -94,7 +94,7 @@ export default async function handler(req, res) {
       const visibility = b.visibility === 'members' ? 'members' : 'selected';
       const mids = [...new Set((Array.isArray(b.manufacturer_ids) ? b.manufacturer_ids : []).map(x => parseInt(x, 10)).filter(Boolean))];
       if (visibility === 'selected' && !mids.length) return res.status(400).json({ error: 'Tick at least one manufacturer, or choose Members only.' });
-      const files = (Array.isArray(b.files) ? b.files : []).slice(0, 20).filter(f => f && typeof f.path === 'string' && f.path.startsWith(code + '/'))
+      const files = (Array.isArray(b.files) ? b.files : []).slice(0, 5).filter(f => f && typeof f.path === 'string' && f.path.startsWith(code + '/'))
         .map(f => ({ path: f.path, name: String(f.name || '').slice(0, 120), size: Number(f.size) || 0, type: String(f.type || '').slice(0, 80) }));
       let dl = null; if (b.bid_deadline) { const d = new Date(b.bid_deadline); if (!isNaN(d)) dl = d.toISOString(); }
       const row = { order_code: code, buyer_id: buyer, part_name: part, industry: txt(b.industry, 120), annual_quantity: txt(b.annual_quantity, 80), monthly_quantity: txt(b.monthly_quantity, 80),

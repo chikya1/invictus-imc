@@ -430,6 +430,7 @@
   </style>
 
   <!-- Supabase loaded in body script -->
+<script src="/show-password.js" defer></script>
 </head>
 <body>
 
@@ -509,11 +510,11 @@
         <span class="sidebar-label">Orders</span>
         <div class="sidebar-link" onclick="showTab('orders', this)">
           <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="8" x2="8" y2="8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-          Manufacturing Orders
+          Open Orders (public)
         </div>
         <div class="sidebar-link" onclick="showTab('private-orders', this)">
           <svg viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6" width="9" height="6.5" rx="1" stroke="currentColor" stroke-width="1"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-          Private Orders
+          Private &amp; Private Select Orders
         </div>
         <div class="sidebar-link" onclick="showTab('order-bids', this)">
           <svg viewBox="0 0 14 14" fill="none"><path d="M2 10L5 7l2 2 2-2 3 3" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="4" r="2" stroke="currentColor" stroke-width="1"/></svg>
@@ -735,6 +736,20 @@
       <div class="tab-panel" id="tab-quote-leads">
         <div class="page-title">Quote <em>Leads</em></div>
         <div class="page-subtitle">People who used the Instant Quote tool at /quote-estimator. Each row shows the part as understood by AI and the process and price they chose.</div>
+        <div class="section-header"><div class="section-title">Instant Quote settings</div></div>
+        <div id="qs-box" style="background:var(--card,#fff);border:1px solid var(--border,#ddd);border-radius:10px;padding:16px;margin-bottom:22px;">
+          <div id="qs-msg" style="font-size:12px;margin-bottom:10px;color:var(--muted)">Loading...</div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;">
+            <label style="font-size:13px;"><input type="checkbox" id="qs-charge"> Charge for quotes</label>
+            <label style="font-size:12px;">Price per quote (₹)<br><input type="number" id="qs-price" min="0" step="1" style="width:110px;padding:6px;"></label>
+            <label style="font-size:12px;">Free quotes per person<br><input type="number" id="qs-free" min="0" step="1" style="width:110px;padding:6px;"></label>
+            <label style="font-size:13px;"><input type="checkbox" id="qs-appfree"> Keep free inside the app</label>
+            <button class="btn btn-gold" onclick="qsSave()">Save</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:8px;">When charging is ON, the Instant Quote page shows "Instant quotes are charged" with the price. When OFF, quotes are free.</div>
+          <div id="qs-stats" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;"></div>
+          <div id="qs-days" style="font-size:11px;color:var(--muted);margin-top:10px;"></div>
+        </div>
         <div class="section-header">
           <div class="section-title">Quote Leads <span id="quote-leads-count" style="font-size:11px;color:var(--muted);margin-left:8px;"></span></div>
         </div>
@@ -770,11 +785,11 @@
             <input class="form-input" type="date" id="po-deadline" title="Bid deadline (optional)" />
           </div>
           <textarea class="form-input" id="po-details" rows="3" maxlength="3000" placeholder="Details, certifications, delivery, anything the manufacturer should know" style="width:100%;max-width:980px;margin-top:8px;"></textarea>
-          <div style="margin-top:8px;max-width:980px;"><label class="form-label">Drawings and files (PDF, images, STEP, anything up to 50 MB each, up to 20 files)</label><input type="file" class="form-input" id="po-files" multiple style="padding:8px;" /></div>
+          <div style="margin-top:8px;max-width:980px;"><label class="form-label">Drawings and files * (1 required, up to 5. Images, PDF, STEP, DWG, DXF, STL and more. Max 50 MB each)</label><input type="file" class="form-input" id="po-files" multiple accept="image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip" style="padding:8px;" /></div>
           <div style="margin-top:12px;max-width:980px;">
             <label class="form-label">Who can see this order</label>
-            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="selected" checked onchange="poVisChange()" /> Selected manufacturers only (recommended for confidential designs)</label>
-            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="members" onchange="poVisChange()" /> Members only (any manufacturer with an account, after login)</label>
+            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="selected" checked onchange="poVisChange()" /> <strong>Private Select Order</strong>: only the manufacturers you tick (recommended for confidential designs)</label>
+            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="members" onchange="poVisChange()" /> <strong>Private Order</strong>: any manufacturer with an account, after login. Not shown on the public site</label>
           </div>
           <div id="po-pick" style="max-width:980px;margin-top:8px;">
             <input class="form-input" id="po-search" placeholder="Search manufacturers" oninput="poFilter()" style="margin-bottom:6px;" />
@@ -1098,7 +1113,7 @@
               <div><label class="form-label">Primary Process</label><input type="text" class="form-input" id="o-process" placeholder="Multi-axis CNC Milling/Turning (Precision tolerance ±0.01 mm)" /></div>
               <div><label class="form-label">Additional Details</label><textarea class="form-input" id="o-details" rows="3" placeholder="Any other specs, certifications, or requirements..."></textarea></div>
               <div><label class="form-label">Bid Deadline <span style="font-weight:400;color:var(--muted);">(optional — leave blank to stay open indefinitely)</span></label><input type="date" class="form-input" id="o-deadline" /></div>
-              <div><label class="form-label">Technical Drawing (image file)</label><input type="file" class="form-input" id="o-drawing" accept="image/*,.pdf" style="padding:8px;" /></div>
+              <div><label class="form-label">Drawings and files * <span style="font-weight:400;color:var(--muted);">(1 required, up to 5. Images, PDF, STEP, DWG, DXF, STL and more. Max 50 MB each)</span></label><input type="file" class="form-input" id="o-drawing" multiple accept="image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip" style="padding:8px;" /></div>
               <div id="o-msg" style="display:none;font-size:12px;padding:10px;border:1px solid;"></div>
               <button class="btn-save" onclick="createOrder()" style="width:100%;">Create Order & Generate Link</button>
             </div>
@@ -1588,6 +1603,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="/order-files.js"></script>
 <script>
   let _supa = null;
   const SUPA_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tamt6aHF1b3h1dWVienlvdG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYwNzY0MDEsImV4cCI6MjA5MTY1MjQwMX0.6uwyWMSLGhG259TY9x-vpUxNiENkYAXOqFEUI3aSv5M';
@@ -1689,7 +1705,32 @@
   const QL_URL = 'https://nmjkzhquoxuuebzyotnx.supabase.co/rest/v1/quote_requests';
   const QL_H = { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON, 'Content-Type': 'application/json' };
   function qlEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  async function qsLoad() {
+    const m = document.getElementById('qs-msg'); if (!RATES_KEY) { m.textContent = 'Log in again to load settings.'; return; }
+    try {
+      const r = await fetch('/api/admin-quote', { headers: { Authorization: 'Bearer ' + RATES_KEY } });
+      const d = await r.json(); if (!r.ok) { m.textContent = d.error || 'Could not load.'; return; }
+      m.textContent = d.settings.charge_enabled ? 'Charging is ON.' : 'Quotes are FREE right now.';
+      document.getElementById('qs-charge').checked = !!d.settings.charge_enabled;
+      document.getElementById('qs-price').value = d.settings.price_inr;
+      document.getElementById('qs-free').value = d.settings.free_quotes;
+      document.getElementById('qs-appfree').checked = d.settings.app_free !== false;
+      const st = d.stats, box = (a, b) => '<div style="border:1px solid var(--border,#ddd);border-radius:8px;padding:8px 12px;min-width:110px;"><div style="font-size:18px;font-weight:600;">' + a + '</div><div style="font-size:11px;color:var(--muted)">' + b + '</div></div>';
+      document.getElementById('qs-stats').innerHTML = box(st.today, 'Quotes today') + box(st.last7, 'Last 7 days') + box(st.last30, 'Last 30 days') + box(st.people90, 'People (90 days)') + box(st.chosen90, 'Chose a process') + box(st.paid_count, 'Paid quotes') + box('₹' + st.revenue_total, 'Revenue total') + box('₹' + st.revenue_30, 'Revenue 30 days');
+      document.getElementById('qs-days').textContent = 'Last 14 days: ' + st.days.map(x => x.day.slice(5) + '=' + x.quotes).join('  ');
+    } catch (e) { m.textContent = 'Could not load.'; }
+  }
+  async function qsSave() {
+    const m = document.getElementById('qs-msg');
+    const body = { charge_enabled: document.getElementById('qs-charge').checked, price_inr: document.getElementById('qs-price').value, free_quotes: document.getElementById('qs-free').value, app_free: document.getElementById('qs-appfree').checked };
+    try {
+      const r = await fetch('/api/admin-quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RATES_KEY }, body: JSON.stringify(body) });
+      const d = await r.json(); if (!r.ok) { m.textContent = d.error || 'Could not save.'; return; }
+      qsLoad(); setTimeout(() => { m.textContent = 'Saved. ' + m.textContent; }, 600);
+    } catch (e) { m.textContent = 'Could not save.'; }
+  }
   async function loadQuoteLeads() {
+    qsLoad();
     const tbody = document.getElementById('quote-leads-tbody');
     tbody.innerHTML = '<tr><td colspan="11" class="table-empty">Loading...</td></tr>';
     try {
@@ -1828,8 +1869,7 @@
     if (vis === 'selected' && !mids.length) { msg.textContent = 'Tick at least one manufacturer, or choose Members only.'; return; }
     const code = 'PVT-' + Date.now().toString(36).toUpperCase().slice(-6);
     const files = [...document.getElementById('po-files').files];
-    if (files.length > 20) { msg.textContent = 'Up to 20 files.'; return; }
-    if (files.some(f => f.size > 50 * 1024 * 1024)) { msg.textContent = 'Each file must be under 50 MB.'; return; }
+    const fErr = OrderFiles.check(files, true); if (fErr) { msg.textContent = fErr; return; }
     try {
       if (files.length && !_supa) throw new Error('Storage is not ready. Reload the page and try again.');
       const done = [];
@@ -1863,7 +1903,7 @@
         <div style="font-size:13px;white-space:pre-wrap;margin-bottom:10px;">${rEsc(o.details || '')}</div>
         <div class="section-title" style="font-size:13px;">Files (links open for 5 minutes)</div>${files}
         <div class="section-title" style="font-size:13px;margin-top:14px;">Who can see it</div>
-        <label style="font-size:13px;"><input type="radio" name="pod-vis" value="selected" ${o.visibility === 'selected' ? 'checked' : ''} /> Selected</label> &nbsp; <label style="font-size:13px;"><input type="radio" name="pod-vis" value="members" ${o.visibility === 'members' ? 'checked' : ''} /> Members only</label>
+        <label style="font-size:13px;"><input type="radio" name="pod-vis" value="selected" ${o.visibility === 'selected' ? 'checked' : ''} /> Private Select Order</label> &nbsp; <label style="font-size:13px;"><input type="radio" name="pod-vis" value="members" ${o.visibility === 'members' ? 'checked' : ''} /> Private Order</label>
         <div style="max-height:180px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;margin-top:6px;">${poMList(d.access, 'pod-mc')}</div>
         <button class="btn-edit" style="margin-top:8px;" onclick="poSaveAccess('${rEsc(o.id)}')">Save visibility</button>
         <span style="margin-left:10px;font-size:13px;">Status: <select class="form-select" style="width:auto;display:inline-block;" onchange="poStatus('${rEsc(o.id)}',this.value)">${['open','closed','awarded'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></span>
@@ -3289,21 +3329,15 @@
         slug = `${baseSlug}-${suffix++}`;
       }
 
-      let drawingUrl = null;
       const fileInput = document.getElementById('o-drawing');
-      if (fileInput.files[0]) {
-        const file = fileInput.files[0];
-        const ext = file.name.split('.').pop();
-        const fileName = `${orderCode}.${ext}`;
-        const uploadRes = await fetch(`${SUPA_URL}/storage/v1/object/order-drawings/${fileName}`, {
-          method: 'POST', headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON, 'Content-Type': file.type }, body: file
-        });
-        if (uploadRes.ok) drawingUrl = `${SUPA_URL}/storage/v1/object/public/order-drawings/${fileName}`;
-      }
+      const fileErr = OrderFiles.check(fileInput.files, true);
+      if (fileErr) { orderMsg(fileErr, 'error'); return; }
+      const uploaded = await OrderFiles.upload(fileInput.files, orderCode, SUPA_URL, SUPA_ANON, (i, n) => orderMsg(`Uploading file ${i} of ${n}...`, 'success'));
+      const drawingUrl = OrderFiles.primaryUrl(uploaded);
       const res = await fetch(`${SUPA_URL}/rest/v1/manufacturing_orders`, {
         method: 'POST',
         headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON, 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
-        body: JSON.stringify({ order_code: orderCode, slug, part_name: part, industry: industry||null, annual_quantity: document.getElementById('o-annual-qty').value.trim()||null, monthly_quantity: document.getElementById('o-monthly-qty').value.trim()||null, material: document.getElementById('o-material').value.trim()||null, primary_process: document.getElementById('o-process').value.trim()||null, additional_details: document.getElementById('o-details').value.trim()||null, bid_deadline: document.getElementById('o-deadline').value||null, drawing_url: drawingUrl, status: 'open' })
+        body: JSON.stringify({ order_code: orderCode, slug, part_name: part, industry: industry||null, annual_quantity: document.getElementById('o-annual-qty').value.trim()||null, monthly_quantity: document.getElementById('o-monthly-qty').value.trim()||null, material: document.getElementById('o-material').value.trim()||null, primary_process: document.getElementById('o-process').value.trim()||null, additional_details: document.getElementById('o-details').value.trim()||null, bid_deadline: document.getElementById('o-deadline').value||null, drawing_url: drawingUrl, drawing_files: uploaded, status: 'open' })
       });
       if (!res.ok) throw new Error(await res.text());
       const [order] = await res.json();
@@ -3618,7 +3652,7 @@
   async function bulkRestoreOrders() {
     const selected = [...document.querySelectorAll('.archive-check-item:checked')].map(cb => cb.value);
     if (!selected.length) return;
-    if (!confirm(`Restore ${selected.length} order(s)? They will move back to Manufacturing Orders and accept new bids.`)) return;
+    if (!confirm(`Restore ${selected.length} order(s)? They will move back to Open Orders and accept new bids.`)) return;
     for (const id of selected) {
       await fetch(`${SUPA_URL}/rest/v1/manufacturing_orders?id=eq.${id}`, { method: 'PATCH', headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'open' }) });
     }
@@ -3641,7 +3675,7 @@
   }
 
   async function reopenOrder(id) {
-    if (!confirm('Reopen this order? It will appear in Manufacturing Orders and accept new bids.')) return;
+    if (!confirm('Reopen this order? It will appear in Open Orders and accept new bids.')) return;
     await fetch(`${SUPA_URL}/rest/v1/manufacturing_orders?id=eq.${id}`, { method: 'PATCH', headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify({ status: 'open' }) });
     loadArchivedOrders();
     loadOrders();
