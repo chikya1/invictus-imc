@@ -1,7 +1,8 @@
 /* Shared helpers for order drawings: upload up to 5 files, and show them in a slider. */
 (function () {
   var MAX_FILES = 5, MAX_MB = 50;
-  var ACCEPT = 'image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip';
+  var ACCEPT = '';
+  var BLOCKED = /\.(exe|msi|bat|cmd|com|scr|sh|ps1|vbs|jar|js|mjs|php|py|html?|svg|dll|apk)$/i;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safe(n) { return String(n || 'file').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-60); }
   function ext(n) { var m = /\.([A-Za-z0-9]{1,6})$/.exec(n || ''); return m ? m[1].toUpperCase() : 'FILE'; }
@@ -24,7 +25,10 @@
       var n = files ? files.length : 0;
       if (required && n < 1) return 'Please add at least 1 drawing or file.';
       if (n > MAX_FILES) return 'You can add up to ' + MAX_FILES + ' files.';
-      for (var i = 0; i < n; i++) if (files[i].size > MAX_MB * 1024 * 1024) return files[i].name + ' is over ' + MAX_MB + ' MB.';
+      for (var i = 0; i < n; i++) {
+        if (BLOCKED.test(files[i].name)) return files[i].name + ' is not an allowed file type. Please use drawings, images, PDF or CAD files.';
+        if (files[i].size > MAX_MB * 1024 * 1024) return files[i].name + ' is over ' + MAX_MB + ' MB.';
+      }
       return '';
     },
     // Upload to the public order-drawings bucket. Returns [{url,name,type,size}]. Throws on failure.
