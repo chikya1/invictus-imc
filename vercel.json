@@ -25,6 +25,34 @@
   ],
   "rewrites": [
     {
+      "source": "/api/admin-analytics",
+      "destination": "/api/admin?route=analytics"
+    },
+    {
+      "source": "/api/admin-buyers",
+      "destination": "/api/admin?route=buyers"
+    },
+    {
+      "source": "/api/admin-login",
+      "destination": "/api/admin?route=login"
+    },
+    {
+      "source": "/api/admin-manufacturers",
+      "destination": "/api/admin?route=manufacturers"
+    },
+    {
+      "source": "/api/admin-private-orders",
+      "destination": "/api/admin?route=private-orders"
+    },
+    {
+      "source": "/api/admin-quote",
+      "destination": "/api/admin?route=quote"
+    },
+    {
+      "source": "/api/admin-rates",
+      "destination": "/api/admin?route=rates"
+    },
+    {
       "source": "/my-account",
       "destination": "/my-account.html"
     },
