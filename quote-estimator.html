@@ -152,9 +152,9 @@
     <span class="label-top">Step 1</span><h2>Upload your design</h2>
     <p class="muted">A drawing with sizes works best. A photo is fine too, but then we will ask you for the sizes. We price metal parts, plastic parts and electronics boards. Your file is read once and is not stored.</p>
     <div id="chargeNote" class="banner warn" style="display:none"></div>
-    <div class="drop" id="drop"><div id="dropText"><strong>Tap to choose a file</strong><br><span class="muted">JPG, PNG, WebP, PDF or a 3D STEP file (.step, .stp)</span></div></div>
+    <div class="drop" id="drop"><div id="dropText"><strong>Tap to choose a file</strong><br><span class="muted">Picture, PDF or a 3D file (STEP, IGES, STL)</span></div></div>
     <div style="margin-top:10px"><button class="btn alt" id="camBtn" type="button" style="margin:0">📷 Take a photo</button></div>
-    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.step,.stp" class="hide" />
+    <input type="file" id="file" class="hide" />
     <input type="file" id="cam" accept="image/*" capture="environment" class="hide" />
     <div class="g2">
       <div class="field"><label for="qty">How many pieces do you need?</label><input class="f" id="qty" type="number" min="1" step="1" placeholder="e.g. 1000" /></div>
@@ -312,12 +312,26 @@ $('cam').onchange=e=>{ if(e.target.files[0]) pick(e.target.files[0]); };
 let occtP=null;
 function loadOcct(){ if(occtP) return occtP; occtP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js';
   s.onload=()=>occtimportjs({locateFile:n=>'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/'+n}).then(res,rej); s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); }); return occtP; }
+function readStl(buf){
+  const dv=new DataView(buf.buffer,buf.byteOffset,buf.byteLength); let pos=[],n=0;
+  const head=new TextDecoder().decode(buf.subarray(0,Math.min(buf.length,300)));
+  const binCount=buf.length>=84?dv.getUint32(80,true):0;
+  if(buf.length===84+binCount*50){ n=binCount; pos=new Float32Array(n*9);
+    for(let i=0;i<n;i++){ const o=84+i*50+12; for(let k=0;k<9;k++) pos[i*9+k]=dv.getFloat32(o+k*4,true); } }
+  else if(/^\s*solid/i.test(head)){ const t=new TextDecoder().decode(buf), re=/vertex\s+(\S+)\s+(\S+)\s+(\S+)/gi; let m; const a=[]; while((m=re.exec(t))) a.push(+m[1],+m[2],+m[3]); pos=Float32Array.from(a); n=Math.floor(pos.length/9); }
+  else return null;
+  if(!n) return null; const idx=new Uint32Array(n*3); for(let i=0;i<idx.length;i++) idx[i]=i;
+  return {success:true,meshes:[{attributes:{position:{array:pos}},index:{array:idx}}]};
+}
 async function readStep(f){
   $('drop').classList.add('has'); $('dropText').innerHTML='<strong>'+esc(f.name)+'</strong><br><span class="muted">Reading your 3D model. This can take up to a minute for big files.</span>';
   try{
     const occt=await loadOcct(); const buf=new Uint8Array(await f.arrayBuffer());
     await new Promise(r=>setTimeout(r,50));
-    const out=occt.ReadStepFile(buf,{linearUnit:'millimeter',linearDeflectionType:'absolute_value',linearDeflection:0.1,angularDeflection:0.4});
+    let out; const ext=(f.name.split('.').pop()||'').toLowerCase();
+    if(ext==='stl') out=readStl(buf);
+    else { const pr={linearUnit:'millimeter',linearDeflectionType:'absolute_value',linearDeflection:0.1,angularDeflection:0.4};
+      out=(ext==='igs'||ext==='iges')?occt.ReadIgesFile(buf,pr):(ext==='brep'?occt.ReadBrepFile(buf,pr):occt.ReadStepFile(buf,pr)); }
     if(!out||!out.success||!out.meshes||!out.meshes.length) throw new Error('read');
     let vol=0,tris=0,mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18];
     out.meshes.forEach(m=>{ const p=m.attributes.position.array, ix=m.index.array; tris+=ix.length/3;
@@ -328,13 +342,14 @@ async function readStep(f){
     if(!(vol>0)||!(l>0)) throw new Error('read');
     S.geom={name:f.name,l,w,h,volume_mm3:vol,parts:out.meshes.length,triangles:tris}; S.file='geometry'; S.mime='model/step';
     done(f.name);
-  }catch(e){ S.file=null; S.geom=null; $('drop').classList.remove('has'); $('dropText').innerHTML='<strong>Tap to choose a file</strong><br><span class="muted">JPG, PNG, WebP, PDF or a 3D STEP file (.step, .stp)</span>';
+  }catch(e){ S.file=null; S.geom=null; $('drop').classList.remove('has'); $('dropText').innerHTML='<strong>Tap to choose a file</strong><br><span class="muted">Picture, PDF or a 3D file (STEP, IGES, STL)</span>';
     msg('msg1','We could not read this 3D file. Please check that it is a STEP file, or upload a drawing as a PDF or picture instead.'); }
 }
 function pick(f){
   S.file=null; S.geom=null; msg('msg1','');
-  if(/\.(step|stp)$/i.test(f.name)){ if(f.size>40*1024*1024){ msg('msg1','This 3D file is over 40 MB. Please upload a drawing as a PDF instead.'); return; } readStep(f); return; }
-  if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){ msg('msg1','Please upload a JPG, PNG, WebP or PDF file.'); return; }
+  if(/\.(step|stp|iges|igs|stl|brep)$/i.test(f.name)){ if(f.size>40*1024*1024){ msg('msg1','This 3D file is over 40 MB. Please upload a drawing as a PDF instead.'); return; } readStep(f); return; }
+  if(/\.(dwg|dxf|sldprt|sldasm|ipt|iam|x_t|x_b|3dm|zip)$/i.test(f.name)){ msg('msg1','We cannot read this CAD format here yet. Please export your design as a STEP file, or as a PDF or picture of the drawing, and upload that.'); return; }
+  if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){ msg('msg1','Please upload a picture (JPG, PNG, WebP), a PDF, or a 3D file (STEP, IGES, STL).'); return; }
   if(f.type==='application/pdf'){
     if(f.size>3*1024*1024){ msg('msg1','This PDF is over 3 MB. Please compress it or upload a screenshot of the drawing.'); return; }
     const r=new FileReader(); r.onload=()=>{S.file=String(r.result).split(',')[1];S.mime=f.type;done(f.name);}; r.readAsDataURL(f);
