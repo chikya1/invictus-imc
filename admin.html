@@ -510,11 +510,7 @@
         <span class="sidebar-label">Orders</span>
         <div class="sidebar-link" onclick="showTab('orders', this)">
           <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="2" width="12" height="10" rx="1" stroke="currentColor" stroke-width="1"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="8" x2="8" y2="8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-          Open Orders (public)
-        </div>
-        <div class="sidebar-link" onclick="showTab('private-orders', this)">
-          <svg viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6" width="9" height="6.5" rx="1" stroke="currentColor" stroke-width="1"/><path d="M4.5 6V4.5a2.5 2.5 0 015 0V6" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
-          Private &amp; Private Select Orders
+          Orders
         </div>
         <div class="sidebar-link" onclick="showTab('order-bids', this)">
           <svg viewBox="0 0 14 14" fill="none"><path d="M2 10L5 7l2 2 2-2 3 3" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="4" r="2" stroke="currentColor" stroke-width="1"/></svg>
@@ -543,6 +539,10 @@
         <div class="sidebar-link" onclick="showTab('buyer-accounts', this)">
           <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4" r="3" stroke="currentColor" stroke-width="1"/><path d="M1 13C1 10.24 3.69 8 7 8C10.31 8 13 10.24 13 13" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M11 2v4M9 4h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
           Buyer Accounts
+        </div>
+        <div class="sidebar-link" onclick="showTab('manufacturer-accounts', this)">
+          <svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="4" r="3" stroke="currentColor" stroke-width="1"/><path d="M1 13C1 10.24 3.69 8 7 8C10.31 8 13 10.24 13 13" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><path d="M11 2v4M9 4h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          Manufacturer Accounts
         </div>
         <div class="sidebar-link" onclick="showTab('projects', this)">
           <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1"/><line x1="4" y1="5" x2="10" y2="5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="7.5" x2="10" y2="7.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><line x1="4" y1="10" x2="7" y2="10" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
@@ -763,46 +763,6 @@
         </table>
       </div>
 
-      <div class="tab-panel" id="tab-private-orders">
-        <div class="page-title">Private <em>Orders</em></div>
-        <div class="page-subtitle">Orders that never appear on the public site. Drawings are kept in private storage. Choose who can see each order: every manufacturer with an account (Members only), or only the manufacturers you tick (Selected).</div>
-        <div id="po-lock" style="max-width:420px;margin:18px 0;">
-          <label class="form-label" style="display:block;margin-bottom:6px;">Admin key (the ADMIN_API_KEY you set in Vercel)</label>
-          <input type="password" class="form-input" id="po-key" placeholder="Paste admin key" onkeydown="if(event.key==='Enter') poUnlock()" />
-          <button class="btn-add" style="margin-top:10px;" onclick="poUnlock()">Unlock</button>
-          <div id="po-err" style="color:#C0504D;font-size:12px;margin-top:8px;"></div>
-        </div>
-        <div id="po-body" style="display:none;">
-          <div class="section-header"><div class="section-title">New private order</div></div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;max-width:980px;">
-            <select class="form-select" id="po-buyer"><option value="">Choose buyer *</option></select>
-            <input class="form-input" id="po-part" placeholder="Part or product name *" maxlength="160" />
-            <input class="form-input" id="po-industry" placeholder="Industry" maxlength="120" />
-            <input class="form-input" id="po-annual" placeholder="Annual quantity" maxlength="80" />
-            <input class="form-input" id="po-monthly" placeholder="Monthly quantity" maxlength="80" />
-            <input class="form-input" id="po-material" placeholder="Material" maxlength="200" />
-            <input class="form-input" id="po-process" placeholder="Primary process" maxlength="200" />
-            <input class="form-input" type="date" id="po-deadline" title="Bid deadline (optional)" />
-          </div>
-          <textarea class="form-input" id="po-details" rows="3" maxlength="3000" placeholder="Details, certifications, delivery, anything the manufacturer should know" style="width:100%;max-width:980px;margin-top:8px;"></textarea>
-          <div style="margin-top:8px;max-width:980px;"><label class="form-label">Drawings and files * (1 required, up to 5. Images, PDF, STEP, DWG, DXF, STL and more. Max 50 MB each)</label><input type="file" class="form-input" id="po-files" multiple accept="image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip" style="padding:8px;" /></div>
-          <div style="margin-top:12px;max-width:980px;">
-            <label class="form-label">Who can see this order</label>
-            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="selected" checked onchange="poVisChange()" /> <strong>Private Select Order</strong>: only the manufacturers you tick (recommended for confidential designs)</label>
-            <label style="display:block;font-size:13px;margin:4px 0;"><input type="radio" name="po-vis" value="members" onchange="poVisChange()" /> <strong>Private Order</strong>: any manufacturer with an account, after login. Not shown on the public site</label>
-          </div>
-          <div id="po-pick" style="max-width:980px;margin-top:8px;">
-            <input class="form-input" id="po-search" placeholder="Search manufacturers" oninput="poFilter()" style="margin-bottom:6px;" />
-            <div id="po-mlist" style="max-height:220px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;"></div>
-          </div>
-          <button class="btn-add" style="margin-top:12px;" onclick="poCreate()">Create private order</button>
-          <div id="po-msg" style="font-size:12px;margin-top:8px;color:#C0504D;"></div>
-          <div class="section-header" style="margin-top:28px;"><div class="section-title">Private orders</div></div>
-          <table class="admin-table"><thead><tr><th>Code</th><th>Buyer</th><th>Part</th><th>Visibility</th><th>Invited</th><th>Interest</th><th>Status</th><th>Actions</th></tr></thead><tbody id="po-rows"></tbody></table>
-          <div id="po-detail" style="display:none;margin-top:24px;padding:18px;border:1px solid var(--gold);max-width:980px;"></div>
-        </div>
-      </div>
-
       <div class="tab-panel" id="tab-rates">
         <div class="page-title">Market <em>Rates</em></div>
         <div class="page-subtitle">Every material and process rate the quote engine uses, in one place. Edit a number and press Save. Each change is dated and kept in history. Both the website and the Estima app use these rates, refreshed every 5 minutes.</div>
@@ -889,6 +849,37 @@
           </div>
           <div class="section-header" style="margin-top:28px;"><div class="section-title">Accounts created by Invictus</div></div>
           <table class="admin-table"><thead><tr><th>Company</th><th>Contact</th><th>Mobile</th><th>Email</th><th>City</th><th>Last login</th><th>Actions</th></tr></thead><tbody id="ba-rows"></tbody></table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-manufacturer-accounts">
+        <div class="page-title">Manufacturer <em>Accounts</em></div>
+        <div class="page-subtitle">Create an account for a manufacturer who does not want to sign up themselves. You get a working login to share with them. They log in at invictusimc.com/my-account as a manufacturer.</div>
+        <div id="ma-lock" style="max-width:420px;margin:18px 0;">
+          <label class="form-label" style="display:block;margin-bottom:6px;">Admin key (the ADMIN_API_KEY you set in Vercel)</label>
+          <input type="password" class="form-input" id="ma-key" placeholder="Paste admin key" onkeydown="if(event.key==='Enter') maUnlock()" />
+          <button class="btn-add" style="margin-top:10px;" onclick="maUnlock()">Unlock</button>
+          <div id="ma-err" style="color:#C0504D;font-size:12px;margin-top:8px;"></div>
+        </div>
+        <div id="ma-body" style="display:none;">
+          <div class="section-header"><div class="section-title">Create a manufacturer account</div></div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;max-width:900px;">
+            <input class="form-input" id="ma-company" placeholder="Company name *" maxlength="120" />
+            <input class="form-input" id="ma-contact" placeholder="Contact person" maxlength="80" />
+            <input class="form-input" id="ma-mobile" placeholder="Mobile (10 digits) *" maxlength="15" inputmode="numeric" />
+            <input class="form-input" id="ma-email" placeholder="Email" maxlength="120" />
+            <input class="form-input" id="ma-city" placeholder="City" maxlength="80" />
+            <input class="form-input" id="ma-state" placeholder="State" maxlength="60" />
+          </div>
+          <button class="btn-add" style="margin-top:12px;" onclick="maCreate()">Create account and generate login</button>
+          <div id="ma-msg" style="font-size:12px;margin-top:8px;color:#C0504D;"></div>
+          <div id="ma-result" style="display:none;margin:16px 0;max-width:700px;padding:16px;border:1px solid var(--gold);background:rgba(200,134,10,.06);">
+            <div style="font-weight:600;margin-bottom:6px;">Login details (shown only once, copy them now)</div>
+            <textarea id="ma-text" class="form-input" rows="7" readonly style="width:100%;font-family:monospace;font-size:12px;"></textarea>
+            <button class="btn-edit" style="margin-top:8px;" onclick="maCopy()">Copy message</button>
+          </div>
+          <div class="section-header" style="margin-top:28px;"><div class="section-title">Accounts created by Invictus</div></div>
+          <table class="admin-table"><thead><tr><th>Company</th><th>Contact</th><th>Mobile</th><th>Email</th><th>City</th><th>Last login</th><th>Actions</th></tr></thead><tbody id="ma-rows"></tbody></table>
         </div>
       </div>
 
@@ -1074,8 +1065,8 @@
 
       <!-- MANUFACTURING ORDERS TAB -->
       <div class="tab-panel" id="tab-orders">
-        <div class="page-title">Manufacturing <em>Orders</em></div>
-        <div class="page-subtitle">Create and manage open manufacturing orders. Each order gets a shareable link for WhatsApp outreach.</div>
+        <div class="page-title">All <em>Orders</em></div>
+        <div class="page-subtitle">Every order in one list. Use the Type dropdown on a row to switch it between Open (public), Private (any logged-in manufacturer) and Private Select (only manufacturers you choose).</div>
         <div class="section-header">
           <div class="section-title">Orders <span id="orders-count" style="font-size:11px;color:var(--muted);margin-left:8px;"></span></div>
           <div style="display:flex;gap:8px;">
@@ -1092,15 +1083,40 @@
           </thead>
           <tbody id="orders-tbody"><tr><td colspan="9" class="table-empty">Loading...</td></tr></tbody>
         </table>
+        <div id="po-detail" style="display:none;margin-top:24px;padding:18px;border:1px solid var(--gold);max-width:980px;"></div>
+
+        <!-- Change order type -->
+        <div class="modal-overlay" id="ct-modal" style="display:none;">
+          <div class="modal" style="max-width:560px;">
+            <div class="modal-header"><div class="modal-title" id="ct-title">Change order type</div><button class="modal-close" onclick="ctCancel()">✕</button></div>
+            <div style="padding:24px;display:flex;flex-direction:column;gap:12px;max-height:70vh;overflow-y:auto;">
+              <div id="ct-text" style="font-size:13px;"></div>
+              <div id="ct-buyer-wrap" style="display:none;"><label class="form-label">Buyer this order belongs to *</label><select class="form-select" id="ct-buyer"></select></div>
+              <div id="ct-pick" style="display:none;"><label class="form-label">Manufacturers who can see it *</label><div id="ct-mlist" style="max-height:220px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;"></div></div>
+              <div id="ct-err" style="font-size:12px;color:#C0504D;"></div>
+              <button class="btn-save" id="ct-go" onclick="ctConfirm()" style="width:100%;">Change type</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Create Order Modal -->
         <div class="modal-overlay" id="order-modal" style="display:none;">
           <div class="modal" style="max-width:600px;">
             <div class="modal-header">
-              <div class="modal-title">Create Manufacturing Order</div>
+              <div class="modal-title">Create Order</div>
               <button class="modal-close" onclick="closeOrderModal()">✕</button>
             </div>
             <div style="padding:24px;display:flex;flex-direction:column;gap:14px;max-height:70vh;overflow-y:auto;">
+              <div><label class="form-label">Order type *</label>
+                <select class="form-select" id="o-type" onchange="orderTypeChange()">
+                  <option value="open">Open Order (visible to everyone on the public site)</option>
+                  <option value="members">Private Order (any logged-in manufacturer)</option>
+                  <option value="selected">Private Select Order (only manufacturers you choose)</option>
+                </select></div>
+              <div id="o-priv" style="display:none;flex-direction:column;gap:10px;">
+                <div><label class="form-label">Buyer this order belongs to *</label><select class="form-select" id="o-buyer"></select></div>
+                <div id="o-pick" style="display:none;"><label class="form-label">Manufacturers who can see it *</label><div id="o-mlist" style="max-height:200px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;"></div></div>
+              </div>
               <div class="form-row-2">
                 <div><label class="form-label">Part Name *</label><input type="text" class="form-input" id="o-part" placeholder="Unified Seat Track Locking Fitting" /></div>
                 <div><label class="form-label">Industry *</label><input type="text" class="form-input" id="o-industry" placeholder="Aerospace & Aviation Interiors" /></div>
@@ -1115,7 +1131,7 @@
               <div><label class="form-label">Bid Deadline <span style="font-weight:400;color:var(--muted);">(optional — leave blank to stay open indefinitely)</span></label><input type="date" class="form-input" id="o-deadline" /></div>
               <div><label class="form-label">Drawings and files * <span style="font-weight:400;color:var(--muted);">(1 required, up to 5. Images, PDF, STEP, DWG, DXF, STL and more. Max 50 MB each)</span></label><input type="file" class="form-input" id="o-drawing" multiple accept="image/*,.pdf,.step,.stp,.iges,.igs,.dwg,.dxf,.stl,.sldprt,.sldasm,.ipt,.iam,.x_t,.x_b,.3dm,.zip" style="padding:8px;" /></div>
               <div id="o-msg" style="display:none;font-size:12px;padding:10px;border:1px solid;"></div>
-              <button class="btn-save" onclick="createOrder()" style="width:100%;">Create Order & Generate Link</button>
+              <button class="btn-save" onclick="createOrder()" style="width:100%;">Create Order</button>
             </div>
           </div>
         </div>
@@ -1688,8 +1704,8 @@
     if (name === 'leads-mfg') loadLeads('manufacturer');
     if (name === 'quote-leads') loadQuoteLeads();
     if (name === 'rates') loadRates();
-    if (name === 'private-orders') poLoad();
     if (name === 'buyer-accounts') baLoad();
+    if (name === 'manufacturer-accounts') maLoad();
     if (name === 'projects') loadAcceptanceProjects();
     if (name === 'project-mgmt') loadMgmtProjects();
     if (name === 'archived') loadArchivedProjects();
@@ -1815,6 +1831,54 @@
     const t = document.getElementById('ba-text'); t.select();
     try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
   }
+  async function maApi(method, body) {
+    const r = await fetch('/api/admin-manufacturers', { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + RATES_KEY }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  function maUnlock() {
+    RATES_KEY = document.getElementById('ma-key').value.trim();
+    try { sessionStorage.setItem('imc_rates_key', RATES_KEY); } catch (e) {}
+    maLoad();
+  }
+  async function maLoad() {
+    if (!RATES_KEY) return;
+    const err = document.getElementById('ma-err'); err.textContent = '';
+    try {
+      const d = await maApi('GET');
+      document.getElementById('ma-lock').style.display = 'none';
+      document.getElementById('ma-body').style.display = 'block';
+      document.getElementById('ma-rows').innerHTML = d.rows.length ? d.rows.map(x => `<tr><td><strong>${rEsc(x.company_name)}</strong></td><td>${rEsc(x.poc_name || '')}</td><td>${rEsc(x.poc_phone)}</td><td>${rEsc(x.poc_email || '')}</td><td>${rEsc(x.city || '')}</td><td class="td-muted" style="font-size:11px;">${x.last_login ? rWhen(x.last_login) : 'Never'}</td><td><button class="btn-edit" onclick="maReset(${Number(x.id)})">Reset password</button></td></tr>`).join('') : '<tr><td colspan="7" class="td-muted">No accounts yet.</td></tr>';
+    } catch (e) {
+      document.getElementById('ma-lock').style.display = 'block';
+      document.getElementById('ma-body').style.display = 'none';
+      err.textContent = e.message; RATES_KEY = ''; try { sessionStorage.removeItem('imc_rates_key'); } catch (x) {}
+    }
+  }
+  function maShow(d) {
+    const t = `Hello,\n\nYour Invictus IMC account is ready.\n\nWebsite: https://www.invictusimc.com/my-account\n(choose Manufacturer, then Login)\nCompany: ${d.company}\nLogin: ${d.mobile}${d.email ? ' or ' + d.email : ''}\nPassword: ${d.password}\n\nPlease keep this private.\nInvictus IMC`;
+    document.getElementById('ma-text').value = t.replace(/\\n/g, '\n');
+    document.getElementById('ma-result').style.display = 'block';
+  }
+  async function maCreate() {
+    const msg = document.getElementById('ma-msg'); msg.textContent = '';
+    const v = id => document.getElementById(id).value.trim();
+    try {
+      const d = await maApi('POST', { action: 'create', company: v('ma-company'), contact: v('ma-contact'), mobile: v('ma-mobile'), email: v('ma-email'), city: v('ma-city'), state: v('ma-state') });
+      maShow(d);
+      ['ma-company','ma-contact','ma-mobile','ma-email','ma-city','ma-state'].forEach(id => document.getElementById(id).value = '');
+      maLoad();
+    } catch (e) { msg.textContent = e.message; }
+  }
+  async function maReset(id) {
+    if (!confirm('Generate a new password for this account? The old one stops working.')) return;
+    try { maShow(await maApi('POST', { action: 'reset_password', id })); window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { alert(e.message); }
+  }
+  function maCopy() {
+    const t = document.getElementById('ma-text'); t.select();
+    try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
+  }
   // ---------- Private Orders tab ----------
   let PO_META = { buyers: [], manufacturers: [] };
   async function poApi(method, body, query) {
@@ -1823,102 +1887,128 @@
     if (!r.ok) throw new Error(d.error || 'Request failed');
     return d;
   }
-  function poUnlock() {
-    RATES_KEY = document.getElementById('po-key').value.trim();
-    try { sessionStorage.setItem('imc_rates_key', RATES_KEY); } catch (e) {}
-    poLoad();
-  }
   function poMList(selected, prefix) {
     const sel = new Set((selected || []).map(Number));
     return PO_META.manufacturers.map(m => `<label class="po-m" data-n="${rEsc((m.name + ' ' + m.city + ' ' + m.state).toLowerCase())}" style="display:block;padding:3px 0;"><input type="checkbox" class="${prefix}" value="${Number(m.id)}" ${sel.has(Number(m.id)) ? 'checked' : ''} /> ${rEsc(m.name)} <span class="td-muted" style="font-size:11px;">${rEsc([m.city, m.state].filter(Boolean).join(', '))}${m.status ? ' | ' + rEsc(m.status) : ''}</span></label>`).join('') || '<span class="td-muted">No manufacturers found.</span>';
   }
-  function poFilter() {
-    const q = document.getElementById('po-search').value.trim().toLowerCase();
-    document.querySelectorAll('#po-mlist .po-m').forEach(l => l.style.display = !q || l.dataset.n.includes(q) ? 'block' : 'none');
+  function poLoad() { return loadOrders(); }
+  function typeSelect(src, id, cur, hasBuyer) {
+    const opt = (v, t) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`;
+    return `<select class="form-select" style="width:auto;font-size:11px;margin-bottom:6px;" onchange="changeOrderType('${src}','${rEsc(id)}',this.value,${hasBuyer ? 'true' : 'false'},'${cur}',this)">${opt('open', 'Open Order')}${opt('members', 'Private Order')}${opt('selected', 'Private Select')}</select>`;
   }
-  function poVisChange() {
-    const v = document.querySelector('input[name="po-vis"]:checked').value;
-    document.getElementById('po-pick').style.display = v === 'selected' ? 'block' : 'none';
+  let CT = null;
+  function ctCancel() { document.getElementById('ct-modal').style.display = 'none'; if (CT && CT.el) CT.el.value = CT.cur; }
+  function changeOrderType(src, id, to, hasBuyer, cur, el) {
+    if (to === cur) return;
+    CT = { src, id, to, cur, el };
+    const needBuyer = src === 'open' && !hasBuyer && to !== 'open';
+    const needMfr = to === 'selected';
+    const names = { open: 'Open Order', members: 'Private Order', selected: 'Private Select Order' };
+    let text = `Change this order from <strong>${names[cur]}</strong> to <strong>${names[to]}</strong>?`;
+    if (src === 'open' && to !== 'open') text += ' It will disappear from the public site and its public link will stop working. Its files move to private storage.';
+    if (src === 'private' && to === 'open') text += ' It will appear on the public site with a public link, and its files become public.';
+    if (!needBuyer && !needMfr) { if (!confirm(text.replace(/<[^>]+>/g, ''))) { if (el) el.value = cur; return; } return ctRun(null, []); }
+    document.getElementById('ct-text').innerHTML = text;
+    document.getElementById('ct-buyer-wrap').style.display = needBuyer ? 'block' : 'none';
+    document.getElementById('ct-buyer').innerHTML = '<option value="">Choose buyer</option>' + PO_META.buyers.map(b => `<option value="${Number(b.id)}">${rEsc(b.name)}${b.mobile ? ' | ' + rEsc(b.mobile) : ''}</option>`).join('');
+    document.getElementById('ct-pick').style.display = needMfr ? 'block' : 'none';
+    document.getElementById('ct-mlist').innerHTML = poMList([], 'ct-mc');
+    document.getElementById('ct-err').textContent = '';
+    document.getElementById('ct-modal').style.display = 'flex';
   }
-  async function poLoad() {
-    if (!RATES_KEY) return;
-    const err = document.getElementById('po-err'); err.textContent = '';
+  function ctConfirm() {
+    const buyerWrap = document.getElementById('ct-buyer-wrap').style.display !== 'none';
+    const buyer = document.getElementById('ct-buyer').value;
+    const mids = [...document.querySelectorAll('#ct-mlist input.ct-mc:checked')].map(x => Number(x.value));
+    if (buyerWrap && !buyer) { document.getElementById('ct-err').textContent = 'Choose the buyer.'; return; }
+    if (CT.to === 'selected' && !mids.length) { document.getElementById('ct-err').textContent = 'Tick at least one manufacturer.'; return; }
+    ctRun(buyer, mids);
+  }
+  async function ctRun(buyer, mids) {
+    const modal = document.getElementById('ct-modal'), err = document.getElementById('ct-err');
+    err.textContent = 'Working... this can take a moment if there are large files.';
     try {
-      const [meta, list] = await Promise.all([poApi('GET', null, 'view=meta'), poApi('GET')]);
-      PO_META = meta;
-      document.getElementById('po-lock').style.display = 'none';
-      document.getElementById('po-body').style.display = 'block';
-      const bs = document.getElementById('po-buyer'); const cur = bs.value;
-      bs.innerHTML = '<option value="">Choose buyer *</option>' + meta.buyers.map(b => `<option value="${Number(b.id)}">${rEsc(b.name)}${b.managed ? ' (managed)' : ''}${b.mobile ? ' | ' + rEsc(b.mobile) : ''}</option>`).join('');
-      bs.value = cur;
-      if (!document.querySelector('#po-mlist input')) document.getElementById('po-mlist').innerHTML = poMList([], 'po-mc');
-      document.getElementById('po-rows').innerHTML = list.rows.length ? list.rows.map(x => `<tr><td><strong>${rEsc(x.order_code)}</strong></td><td>${rEsc(x.buyer_name)}</td><td>${rEsc(x.part_name)}</td><td>${x.visibility === 'members' ? 'Members only' : 'Selected'}</td><td>${x.visibility === 'members' ? 'All members' : x.invited}</td><td>${x.interest}</td><td>${rEsc(x.status)}</td><td><button class="btn-edit" onclick="poView('${rEsc(x.id)}')">Open</button></td></tr>`).join('') : '<tr><td colspan="8" class="td-muted">No private orders yet.</td></tr>';
+      await poApi('POST', { action: 'convert', from: CT.src, order_id: CT.id, to: CT.to, manufacturer_ids: mids, buyer_id: buyer });
+      modal.style.display = 'none';
+      loadOrders();
     } catch (e) {
-      document.getElementById('po-lock').style.display = 'block';
-      document.getElementById('po-body').style.display = 'none';
-      err.textContent = e.message; RATES_KEY = ''; try { sessionStorage.removeItem('imc_rates_key'); } catch (x) {}
+      if (modal.style.display === 'none') { alert(e.message); if (CT.el) CT.el.value = CT.cur; }
+      else err.textContent = e.message;
     }
   }
-  async function poCreate() {
-    const msg = document.getElementById('po-msg'); msg.style.color = '#C0504D'; msg.textContent = '';
+  async function createPrivateFromModal(type) {
     const v = id => document.getElementById(id).value.trim();
-    const vis = document.querySelector('input[name="po-vis"]:checked').value;
-    const mids = [...document.querySelectorAll('#po-mlist input.po-mc:checked')].map(x => Number(x.value));
-    if (!v('po-buyer')) { msg.textContent = 'Choose the buyer.'; return; }
-    if (!v('po-part')) { msg.textContent = 'Part name is required.'; return; }
-    if (vis === 'selected' && !mids.length) { msg.textContent = 'Tick at least one manufacturer, or choose Members only.'; return; }
+    const mids = [...document.querySelectorAll('#o-mlist input.o-mc:checked')].map(x => Number(x.value));
+    if (!v('o-buyer')) { orderMsg('Choose the buyer.', 'error'); return; }
+    if (!v('o-part')) { orderMsg('Part name is required.', 'error'); return; }
+    if (type === 'selected' && !mids.length) { orderMsg('Tick at least one manufacturer, or choose Private Order.', 'error'); return; }
+    if (!RATES_KEY) { orderMsg('Log in again to create private orders.', 'error'); return; }
     const code = 'PVT-' + Date.now().toString(36).toUpperCase().slice(-6);
-    const files = [...document.getElementById('po-files').files];
-    const fErr = OrderFiles.check(files, true); if (fErr) { msg.textContent = fErr; return; }
+    const files = [...document.getElementById('o-drawing').files];
+    const fErr = OrderFiles.check(files, true); if (fErr) { orderMsg(fErr, 'error'); return; }
     try {
-      if (files.length && !_supa) throw new Error('Storage is not ready. Reload the page and try again.');
+      if (!_supa) throw new Error('Storage is not ready. Reload the page and try again.');
       const done = [];
       for (let i = 0; i < files.length; i++) {
-        msg.style.color = '#555'; msg.textContent = `Uploading file ${i + 1} of ${files.length}...`;
+        orderMsg(`Uploading file ${i + 1} of ${files.length}...`, 'success');
         const f = files[i];
         const u = await poApi('POST', { action: 'upload_url', code, filename: f.name });
         const up = await _supa.storage.from('private-drawings').uploadToSignedUrl(u.path, u.token, f);
         if (up.error) throw new Error('Upload failed for ' + f.name + ': ' + up.error.message);
         done.push({ path: u.path, name: f.name, size: f.size, type: f.type });
       }
-      msg.style.color = '#555'; msg.textContent = 'Saving order...';
-      await poApi('POST', { action: 'create', code, buyer_id: v('po-buyer'), part_name: v('po-part'), industry: v('po-industry'), annual_quantity: v('po-annual'), monthly_quantity: v('po-monthly'),
-        material: v('po-material'), process: v('po-process'), details: v('po-details'), bid_deadline: v('po-deadline'), visibility: vis, manufacturer_ids: mids, files: done });
-      msg.style.color = '#2E7D32'; msg.textContent = 'Created ' + code + '.';
-      ['po-part','po-industry','po-annual','po-monthly','po-material','po-process','po-details','po-deadline'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('po-files').value = '';
-      document.querySelectorAll('#po-mlist input').forEach(x => x.checked = false);
-      poLoad();
-    } catch (e) { msg.style.color = '#C0504D'; msg.textContent = e.message; }
+      orderMsg('Saving order...', 'success');
+      await poApi('POST', { action: 'create', code, buyer_id: v('o-buyer'), part_name: v('o-part'), industry: v('o-industry'), annual_quantity: v('o-annual-qty'), monthly_quantity: v('o-monthly-qty'),
+        material: v('o-material'), process: v('o-process'), details: v('o-details'), bid_deadline: v('o-deadline'), visibility: type, manufacturer_ids: mids, files: done });
+      orderMsg('✓ ' + (type === 'selected' ? 'Private Select Order' : 'Private Order') + ' created: ' + code, 'success');
+      loadOrders();
+    } catch (e) { orderMsg('Error: ' + e.message, 'error'); }
   }
   async function poView(id) {
     const box = document.getElementById('po-detail'); box.style.display = 'block'; box.innerHTML = 'Loading...';
     try {
       const d = await poApi('GET', null, 'view=order&id=' + encodeURIComponent(id));
       const o = d.order; const mn = {}; PO_META.manufacturers.forEach(m => mn[m.id] = m.name);
-      const files = (o.files || []).map((f, i) => `<div style="margin:3px 0;"><a href="#" onclick="poFile('${rEsc(f.path)}');return false;" style="color:var(--gold);">${rEsc(f.name || f.path)}</a> <span class="td-muted" style="font-size:11px;">${Math.round((f.size || 0) / 1024)} KB</span></div>`).join('') || '<span class="td-muted">No files.</span>';
-      const bids = d.bids.length ? d.bids.map(b => `<tr><td><strong>${rEsc(mn[b.manufacturer_id] || ('Manufacturer ' + b.manufacturer_id))}</strong></td><td>${rEsc(b.price || '')}</td><td>${rEsc(b.quantity || '')}</td><td>${b.lead_days != null ? Number(b.lead_days) + ' days' : ''}</td><td>${rEsc(b.notes || '')}</td><td class="td-muted" style="font-size:11px;">${rWhen(b.created_at)}</td></tr>`).join('') : '<tr><td colspan="6" class="td-muted">No manufacturer has shown interest yet.</td></tr>';
-      box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;"><div><div class="section-title">${rEsc(o.order_code)} | ${rEsc(o.part_name)}</div><div class="td-muted" style="font-size:12px;">${rEsc([o.industry, o.material, o.process].filter(Boolean).join(' | '))}</div></div><button class="btn-edit" onclick="document.getElementById('po-detail').style.display='none'">Close</button></div>
-        <div style="margin:10px 0;font-size:13px;">Annual: ${rEsc(o.annual_quantity || '-')} | Monthly: ${rEsc(o.monthly_quantity || '-')} | Deadline: ${o.bid_deadline ? rEsc(new Date(o.bid_deadline).toLocaleDateString('en-IN')) : 'none'}</div>
-        <div style="font-size:13px;white-space:pre-wrap;margin-bottom:10px;">${rEsc(o.details || '')}</div>
-        <div class="section-title" style="font-size:13px;">Files (links open for 5 minutes)</div>${files}
-        <div class="section-title" style="font-size:13px;margin-top:14px;">Who can see it</div>
-        <label style="font-size:13px;"><input type="radio" name="pod-vis" value="selected" ${o.visibility === 'selected' ? 'checked' : ''} /> Private Select Order</label> &nbsp; <label style="font-size:13px;"><input type="radio" name="pod-vis" value="members" ${o.visibility === 'members' ? 'checked' : ''} /> Private Order</label>
-        <div style="max-height:180px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;margin-top:6px;">${poMList(d.access, 'pod-mc')}</div>
-        <button class="btn-edit" style="margin-top:8px;" onclick="poSaveAccess('${rEsc(o.id)}')">Save visibility</button>
-        <span style="margin-left:10px;font-size:13px;">Status: <select class="form-select" style="width:auto;display:inline-block;" onchange="poStatus('${rEsc(o.id)}',this.value)">${['open','closed','awarded'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></span>
+      const files = (o.files || []).map(f => `<div style="margin:3px 0;"><a href="#" onclick="poFile('${rEsc(f.path)}');return false;" style="color:var(--gold);">${rEsc(f.name || f.path)}</a> <span class="td-muted" style="font-size:11px;">${Math.round((f.size || 0) / 1024)} KB</span></div>`).join('') || '<div class="td-muted">No files</div>';
+      const bids = d.bids.length ? d.bids.map(b => `<tr><td><strong>${rEsc(mn[b.manufacturer_id] || ('Manufacturer ' + b.manufacturer_id))}</strong></td><td>${rEsc(b.price || '')}</td><td>${rEsc(b.quantity || '')}</td><td>${b.lead_days != null ? Number(b.lead_days) + ' days' : ''}</td><td>${rEsc(b.notes || '')}</td><td>${rEsc(b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '')}</td></tr>`).join('') : '<tr><td colspan="6" class="td-muted">No manufacturer has shown interest yet.</td></tr>';
+      const dl = o.bid_deadline ? new Date(o.bid_deadline).toISOString().slice(0, 10) : '';
+      const inp = (idn, label, val) => `<div><label class="form-label">${label}</label><input class="form-input" id="${idn}" value="${rEsc(val || '')}" /></div>`;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;gap:10px;"><div class="section-title">${rEsc(o.order_code)} | Edit private order</div><button class="btn-edit" onclick="document.getElementById('po-detail').style.display='none'">Close</button></div>
+        <div class="td-muted" style="font-size:12px;margin-bottom:10px;">Buyer: ${rEsc((PO_META.buyers.find(b => b.id == o.buyer_id) || {}).name || o.buyer_id)}</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">
+          ${inp('pe-part', 'Part name *', o.part_name)}${inp('pe-industry', 'Industry', o.industry)}${inp('pe-annual', 'Annual quantity', o.annual_quantity)}${inp('pe-monthly', 'Monthly quantity', o.monthly_quantity)}
+          ${inp('pe-material', 'Material', o.material)}${inp('pe-process', 'Primary process', o.process)}
+          <div><label class="form-label">Bid deadline</label><input type="date" class="form-input" id="pe-deadline" value="${dl}" /></div>
+        </div>
+        <label class="form-label" style="margin-top:8px;display:block;">Details</label><textarea class="form-input" id="pe-details" rows="3" style="width:100%;">${rEsc(o.details || '')}</textarea>
+        <div class="section-title" style="font-size:13px;margin-top:14px;">Files (links open for 5 minutes)</div>${files}
+        <div class="section-title" style="font-size:13px;margin-top:14px;">Order type</div>
+        <select class="form-select" id="pe-type" style="width:auto;" onchange="document.getElementById('pe-pick').style.display=this.value==='selected'?'block':'none'">
+          <option value="open">Open Order (public)</option><option value="members" ${o.visibility === 'members' ? 'selected' : ''}>Private Order</option><option value="selected" ${o.visibility === 'selected' ? 'selected' : ''}>Private Select Order</option></select>
+        <div id="pe-pick" style="display:${o.visibility === 'selected' ? 'block' : 'none'};max-height:180px;overflow:auto;border:1px solid var(--faint,#ddd);padding:8px;font-size:13px;margin-top:6px;">${poMList(d.access, 'pe-mc')}</div>
+        <div style="margin-top:10px;"><button class="btn-save" onclick="poSaveEdit('${rEsc(o.id)}')">Save changes</button>
+        <span style="margin-left:10px;font-size:13px;">Status: <select class="form-select" style="width:auto;display:inline-block;" onchange="poStatus('${rEsc(o.id)}',this.value)">${['open', 'closed', 'awarded'].map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}</select></span></div>
+        <div id="pe-msg" style="font-size:12px;margin-top:8px;color:#C0504D;"></div>
         <div class="section-title" style="font-size:13px;margin-top:16px;">Manufacturer interest (only you can see names)</div>
         <table class="admin-table"><thead><tr><th>Manufacturer</th><th>Price</th><th>Quantity</th><th>Lead time</th><th>Notes</th><th>When</th></tr></thead><tbody>${bids}</tbody></table>`;
       box.scrollIntoView({ behavior: 'smooth' });
     } catch (e) { box.innerHTML = rEsc(e.message); }
   }
+  async function poSaveEdit(id) {
+    const v = x => document.getElementById(x).value.trim(), msg = document.getElementById('pe-msg');
+    const type = v('pe-type'); const mids = [...document.querySelectorAll('#po-detail input.pe-mc:checked')].map(x => Number(x.value));
+    if (!v('pe-part')) { msg.textContent = 'Part name is required.'; return; }
+    if (type === 'selected' && !mids.length) { msg.textContent = 'Tick at least one manufacturer, or choose Private Order.'; return; }
+    try {
+      msg.style.color = '#555'; msg.textContent = 'Saving...';
+      await poApi('POST', { action: 'update', order_id: id, part_name: v('pe-part'), industry: v('pe-industry'), annual_quantity: v('pe-annual'), monthly_quantity: v('pe-monthly'), material: v('pe-material'), process: v('pe-process'), details: v('pe-details'), bid_deadline: v('pe-deadline'), visibility: type === 'open' ? 'members' : type, manufacturer_ids: type === 'open' ? [] : mids });
+      if (type === 'open') { msg.textContent = 'Making it public...'; await poApi('POST', { action: 'convert', from: 'private', order_id: id, to: 'open' }); document.getElementById('po-detail').style.display = 'none'; }
+      else msg.textContent = 'Saved.';
+      loadOrders();
+    } catch (e) { msg.style.color = '#C0504D'; msg.textContent = e.message; }
+  }
   async function poFile(path) {
     try { const d = await poApi('POST', { action: 'file_url', path }); window.open(d.url, '_blank', 'noopener'); } catch (e) { alert(e.message); }
-  }
-  async function poSaveAccess(id) {
-    const vis = document.querySelector('input[name="pod-vis"]:checked').value;
-    const mids = [...document.querySelectorAll('#po-detail input.pod-mc:checked')].map(x => Number(x.value));
-    try { await poApi('POST', { action: 'set_access', order_id: id, visibility: vis, manufacturer_ids: mids }); alert('Saved.'); poLoad(); } catch (e) { alert(e.message); }
   }
   async function poStatus(id, status) {
     try { await poApi('POST', { action: 'set_status', order_id: id, status }); poLoad(); } catch (e) { alert(e.message); }
@@ -3291,7 +3381,18 @@
   }
 
   // ── ORDERS ────────────────────────────────────────────
-  function openOrderModal() { document.getElementById('order-modal').style.display = 'flex'; }
+  async function openOrderModal() {
+    document.getElementById('order-modal').style.display = 'flex';
+    if (RATES_KEY && !PO_META.buyers.length) { try { PO_META = await poApi('GET', null, 'view=meta'); } catch (e) {} }
+    document.getElementById('o-buyer').innerHTML = '<option value="">Choose buyer</option>' + PO_META.buyers.map(b => `<option value="${Number(b.id)}">${rEsc(b.name)}${b.managed ? ' (managed)' : ''}${b.mobile ? ' | ' + rEsc(b.mobile) : ''}</option>`).join('');
+    document.getElementById('o-mlist').innerHTML = poMList([], 'o-mc');
+    orderTypeChange();
+  }
+  function orderTypeChange() {
+    const t = document.getElementById('o-type').value;
+    document.getElementById('o-priv').style.display = t === 'open' ? 'none' : 'flex';
+    document.getElementById('o-pick').style.display = t === 'selected' ? 'block' : 'none';
+  }
   function closeOrderModal() {
     document.getElementById('order-modal').style.display = 'none';
     ['o-part','o-industry','o-annual-qty','o-monthly-qty','o-material','o-process','o-details'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
@@ -3306,6 +3407,7 @@
   }
 
   async function createOrder() {
+    if (document.getElementById('o-type').value !== 'open') return createPrivateFromModal(document.getElementById('o-type').value);
     const part = document.getElementById('o-part').value.trim();
     const industry = document.getElementById('o-industry').value.trim();
     if (!part) { orderMsg('Part name is required.', 'error'); return; }
@@ -3355,12 +3457,15 @@
     try {
       const res = await fetch(`${SUPA_URL}/rest/v1/manufacturing_orders?status=eq.open&order=created_at.desc`, { headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON } });
       const orders = await res.json();
-      if (countEl) countEl.textContent = `(${orders.length})`;
+      let privRows = [], privNote = '';
+      if (RATES_KEY) { try { const [pm, pl] = await Promise.all([poApi('GET', null, 'view=meta'), poApi('GET')]); PO_META = pm; privRows = pl.rows || []; } catch (e) { privNote = e.message; } }
+      else privNote = 'Log in again to see private orders.';
+      if (countEl) countEl.textContent = `(${orders.length + privRows.length})`;
 
       const filter = document.getElementById('bids-order-filter');
       if (filter) { const ex = [...filter.options].map(o=>o.value); orders.forEach(o => { if(!ex.includes(o.id)){const opt=document.createElement('option');opt.value=o.id;opt.textContent=o.order_code+' — '+o.part_name;filter.appendChild(opt);}}); }
 
-      if (!orders.length) { tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No open orders. Create your first order above.</td></tr>'; return; }
+      if (!orders.length && !privRows.length) { tbody.innerHTML = '<tr><td colspan="9" class="table-empty">No orders yet. Create your first order above.' + (privNote ? ' (' + rEsc(privNote) + ')' : '') + '</td></tr>'; return; }
 
       const bidsRes = await fetch(`${SUPA_URL}/rest/v1/order_bids?select=order_id`, { headers: { 'apikey': SUPA_ANON, 'Authorization': 'Bearer ' + SUPA_ANON } });
       const bids = await bidsRes.json();
@@ -3410,6 +3515,7 @@
           <td class="td-muted">${o.industry||'—'}</td>
           <td class="td-muted" style="font-size:11px;">${o.monthly_quantity||o.annual_quantity||'—'}</td>
           <td>
+            ${typeSelect('open', o.id, 'open', !!o.buyer_id)}
             <span style="display:block;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;background:rgba(61,170,110,0.1);color:#3DAA6E;margin-bottom:4px;">Open</span>
             <span style="font-size:9px;text-transform:uppercase;padding:3px 8px;${isPublished?'background:rgba(61,170,110,0.1);color:#3DAA6E;':isPending?'background:rgba(200,134,10,0.1);color:var(--gold);':'background:var(--faint);color:var(--muted);'}">${isPublished?'Live · Published':isPending?'Pending Review':o.buyer_id?'Buyer Order':'Admin'}</span>
             ${o.bid_deadline ? `<div style="font-size:9px;color:${new Date(o.bid_deadline)<new Date()?'#e74c3c':'var(--muted)'};margin-top:4px;">Deadline: ${new Date(o.bid_deadline).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>` : ''}
@@ -3435,7 +3541,19 @@
             </div>
           </div></td>
         </tr>${subRows}`;
-      }).join('');
+      }).join('') + privRows.map(x => `<tr>
+          <td></td>
+          <td><span style="font-family:monospace;font-size:12px;color:var(--gold);">${rEsc(x.order_code)}</span></td>
+          <td><strong>${rEsc(x.part_name)}</strong><div class="td-muted" style="font-size:11px;">${rEsc(x.buyer_name || '')}</div></td>
+          <td class="td-muted">${rEsc(x.industry || '\u2014')}</td>
+          <td class="td-muted" style="font-size:11px;">${rEsc(x.monthly_quantity || x.annual_quantity || '\u2014')}</td>
+          <td>${typeSelect('private', x.id, x.visibility, true)}
+            <span style="font-size:9px;text-transform:uppercase;padding:3px 8px;background:var(--faint);color:var(--muted);">${rEsc(x.status || 'open')}</span>
+            ${x.visibility === 'selected' ? `<div style="font-size:10px;color:var(--muted);margin-top:4px;">${Number(x.invited)} invited</div>` : ''}</td>
+          <td style="text-align:center;">${Number(x.interest) ? Number(x.interest) : '<span style="color:var(--muted);">0</span>'}</td>
+          <td class="td-muted" style="font-size:11px;">${new Date(x.created_at).toLocaleDateString('en-IN')}</td>
+          <td><div class="td-actions"><button class="btn-edit" onclick="poView('${rEsc(x.id)}')">View / Edit</button></div></td>
+        </tr>`).join('') + (privNote ? `<tr><td colspan="9" class="td-muted" style="font-size:11px;">Private orders not loaded: ${rEsc(privNote)}</td></tr>` : '');
     } catch(e) { tbody.innerHTML = `<tr><td colspan="9" class="table-empty">Error: ${e.message}</td></tr>`; }
   }
 
