@@ -77,7 +77,7 @@ function clean(a) {
     grade_text: String(a.grade_text || '').slice(0, 60),
     grade_source: ['printed', 'inferred', 'unknown'].includes(a.grade_source) ? a.grade_source : 'unknown',
     dimensions_confidence: ['high', 'medium', 'low'].includes(a.dimensions_confidence) ? a.dimensions_confidence : 'low',
-    fill_factor: clamp(a.fill_factor, 0.03, 1, 0.35),
+    fill_factor: clamp(a.fill_factor, 0.002, 1, 0.35),
     complexity: Math.round(clamp(a.complexity, 1, 5, 3)),
     tolerance_class: ['loose', 'standard', 'tight', 'precision'].includes(a.tolerance_class) ? a.tolerance_class : 'standard',
     surface_finish: ['as_made', 'machined', 'polished', 'coated', 'plated', 'anodised'].includes(a.surface_finish) ? a.surface_finish : 'as_made',
@@ -92,6 +92,26 @@ function clean(a) {
   };
 }
 
+// Build the part description straight from a 3D model (measured in the visitor's browser). No AI, so size and volume are exact.
+function fromGeometry(g) {
+  const dims = [g.l, g.w, g.h].map(x => clamp(x, 0.1, 3000, 100)).sort((a, b) => b - a);
+  const vol = clamp(g.volume_mm3, 1, 1e12, dims[0] * dims[1] * dims[2] * 0.3);
+  const fill = clamp(vol / (dims[0] * dims[1] * dims[2]), 0.002, 1, 0.3);
+  const parts = Math.max(1, Math.round(clamp(g.parts, 1, 5000, 1))), tris = clamp(g.triangles, 0, 1e8, 0);
+  const complexity = parts > 40 || tris > 400000 ? 5 : parts > 8 || tris > 100000 ? 4 : tris > 20000 ? 3 : 2;
+  return clean({
+    industry: 'metal', part_name: String(g.name || 'Part').replace(/\.[A-Za-z0-9]+$/, '').slice(0, 80),
+    description: '3D model (STEP file). The sizes and volume were measured from the model.',
+    source_quality: 'render_or_3d', form: 'solid', material_key: 'mild_steel', material_confidence: 'low',
+    material_reason: 'A 3D model does not say what material to use. Please choose it.',
+    dimensions_mm: { l: dims[0], w: dims[1], h: dims[2] }, dimensions_confidence: 'high', dimensions_source: 'printed',
+    thickness_source: 'unknown', grade_text: '', grade_source: 'unknown', fill_factor: fill, complexity,
+    tolerance_class: 'standard', surface_finish: 'as_made', sheet_thickness_mm: 0, bends: 0, hole_count: 0, wall_thickness_mm: 0, hollow: false, constant_cross_section: false,
+    features: [], assumptions: [`Size and volume were measured from your 3D model (${parts} solid${parts === 1 ? '' : 's'}, about ${(vol / 1000).toFixed(1)} cm3). We assumed the model is in millimetres.`],
+    questions_for_user: ['Please choose the material and grade.', 'Please check the process and the surface finish.'], dfm_warnings: [], electronics: {}
+  });
+}
+
 export default async function handler(req, res) {
   const origin = req.headers.origin || '';
   if (/^https:\/\/(www\.)?invictusimc\.com$/.test(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
@@ -101,7 +121,8 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!process.env.SUPABASE_SERVICE_KEY || !process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'Server not configured' });
 
-  const { name, phone, email, qty, file, mimeType, payment_id, location } = req.body || {};
+  const { name, phone, email, qty, file, mimeType, payment_id, location, geometry } = req.body || {};
+  const isGeom = mimeType === 'model/step' && geometry && typeof geometry === 'object';
   // Logged-in app users send their Supabase token. We verify it and use their saved identity.
   let userId = null, mName = '', mPhone = '', mEmail = '';
   const bearer = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
@@ -117,8 +138,8 @@ export default async function handler(req, res) {
   const n = String(name || mName || '').trim(), p = String(phone || mPhone || '').replace(/[^\d+]/g, ''), em = String(email || mEmail || '').trim().toLowerCase();
   if (n.length < 2 || p.replace(/\D/g, '').length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return res.status(400).json({ error: 'Please enter a valid name, phone number and email.' });
   const okTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-  if (!file || !okTypes.includes(mimeType)) return res.status(400).json({ error: 'Please upload a JPG, PNG, WebP or PDF file.' });
-  if (file.length > 5.5 * 1024 * 1024) return res.status(400).json({ error: 'This file is too large. Please upload a file under 4 MB.' });
+  if (!isGeom && (!file || !okTypes.includes(mimeType))) return res.status(400).json({ error: 'Please upload a JPG, PNG, WebP, PDF or STEP file.' });
+  if (!isGeom && file.length > 5.5 * 1024 * 1024) return res.status(400).json({ error: 'This file is too large. Please upload a file under 4 MB.' });
   const q = Math.max(1, Math.min(10000000, Math.round(Number(qty) || 0)));
   if (!q) return res.status(400).json({ error: 'Please enter the quantity you need.' });
   // Where the quote is for. The app always sends it (state and city are required there); the website may skip it.
@@ -177,6 +198,9 @@ export default async function handler(req, res) {
     }
 
     await loadRates();
+    let analysis;
+    if (isGeom) analysis = fromGeometry(geometry);
+    else {
     const block = mimeType === 'application/pdf'
       ? { type: 'document', source: { type: 'base64', media_type: mimeType, data: file } }
       : { type: 'image', source: { type: 'base64', media_type: mimeType, data: file } };
@@ -191,7 +215,8 @@ export default async function handler(req, res) {
     const textBlock = (data.content || []).find(b => b.type === 'text');
     const rawAll = (textBlock && textBlock.text) || '';
     const raw = rawAll.slice(rawAll.indexOf('{'), rawAll.lastIndexOf('}') + 1);
-    const analysis = clean(JSON.parse(raw));
+    analysis = clean(JSON.parse(raw));
+    }
 
     const ins = await sb('quote_requests', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ name: n.slice(0, 80), phone: p.slice(0, 20), email: em.slice(0, 120), ip, user_id: userId, state: locState || null, city: locCity || null, lat: hasGps ? lat : null, lng: hasGps ? lng : null, location_source: (locState || locCity) ? (hasGps ? 'gps' : 'typed') : null, qty: q, file_kind: mimeType, analysis }) });
     const row = await ins.json().catch(() => null);

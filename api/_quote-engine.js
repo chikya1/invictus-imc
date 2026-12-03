@@ -80,7 +80,7 @@ function pick(defaults, ov) {
 function geometry(a) {
   const d = a.dimensions_mm || {};
   const L = num(d.l, 100), W = num(d.w, 60), H = num(d.h, 40);
-  const fill = Math.min(1, Math.max(0.03, num(a.fill_factor, 0.35)));
+  const fill = Math.min(1, Math.max(0.002, num(a.fill_factor, 0.35)));
   const bboxCm3 = (L * W * H) / 1000;
   const partCm3 = bboxCm3 * fill;
   const areaCm2 = (2 * (L * W + L * H + W * H)) / 100;

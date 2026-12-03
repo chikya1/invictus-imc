@@ -13,7 +13,7 @@
   <meta property="og:description" content="Upload a drawing or photo. See the ways to make it in India, with cost and delivery time for each." />
   <meta property="og:image" content="https://www.invictusimc.com/manufacturing-collage.png" />
   <meta property="og:site_name" content="Invictus IMC" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How accurate is the quote?", "acceptedAnswer": {"@type": "Answer", "text": "It is an indicative estimate, built from current material and process rates that Invictus IMC maintains. Every cost is editable, so you can enter your own rates and see the result change. Final prices are confirmed after our team reviews your drawing."}}, {"@type": "Question", "name": "What can I upload?", "acceptedAnswer": {"@type": "Answer", "text": "A drawing with dimensions works best. A clear photo is fine too, and we will ask you for the sizes. We accept JPG, PNG, WebP and PDF files."}}, {"@type": "Question", "name": "What kinds of parts can you price?", "acceptedAnswer": {"@type": "Answer", "text": "Metal parts, plastic parts and electronics boards. Processes include casting, CNC machining, injection moulding, sheet metal and PCB assembly."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "Sometimes. Whether quotes are charged and the amount are shown at the top of the page, and you see the amount before you pay."}}, {"@type": "Question", "name": "What happens to my drawing?", "acceptedAnswer": {"@type": "Answer", "text": "We use it to prepare your quote and to contact you about it. Read our privacy policy for details."}}, {"@type": "Question", "name": "What happens after I get a quote?", "acceptedAnswer": {"@type": "Answer", "text": "You can download it. If you want the part made, our team reviews your design and takes it forward with you."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How accurate is the quote?", "acceptedAnswer": {"@type": "Answer", "text": "It is an indicative estimate, built from current material and process rates that Invictus IMC maintains. Every cost is editable, so you can enter your own rates and see the result change. Final prices are confirmed after our team reviews your drawing."}}, {"@type": "Question", "name": "What can I upload?", "acceptedAnswer": {"@type": "Answer", "text": "A drawing with dimensions works best. A clear photo is fine too, and we will ask you for the sizes. We accept JPG, PNG, WebP and PDF files, and 3D STEP files (.step or .stp). For a STEP file we read the size and volume right in your browser. The 3D file is not uploaded."}}, {"@type": "Question", "name": "What kinds of parts can you price?", "acceptedAnswer": {"@type": "Answer", "text": "Metal parts, plastic parts and electronics boards. Processes include casting, CNC machining, injection moulding, sheet metal and PCB assembly."}}, {"@type": "Question", "name": "Does it cost anything?", "acceptedAnswer": {"@type": "Answer", "text": "Sometimes. Whether quotes are charged and the amount are shown at the top of the page, and you see the amount before you pay."}}, {"@type": "Question", "name": "What happens to my drawing?", "acceptedAnswer": {"@type": "Answer", "text": "We use it to prepare your quote and to contact you about it. Read our privacy policy for details."}}, {"@type": "Question", "name": "What happens after I get a quote?", "acceptedAnswer": {"@type": "Answer", "text": "You can download it. If you want the part made, our team reviews your design and takes it forward with you."}}]}</script>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -152,9 +152,9 @@
     <span class="label-top">Step 1</span><h2>Upload your design</h2>
     <p class="muted">A drawing with sizes works best. A photo is fine too, but then we will ask you for the sizes. We price metal parts, plastic parts and electronics boards. Your file is read once and is not stored.</p>
     <div id="chargeNote" class="banner warn" style="display:none"></div>
-    <div class="drop" id="drop"><div id="dropText"><strong>Tap to choose a file</strong><br><span class="muted">JPG, PNG, WebP or PDF (PDF under 3 MB)</span></div></div>
+    <div class="drop" id="drop"><div id="dropText"><strong>Tap to choose a file</strong><br><span class="muted">JPG, PNG, WebP, PDF or a 3D STEP file (.step, .stp)</span></div></div>
     <div style="margin-top:10px"><button class="btn alt" id="camBtn" type="button" style="margin:0">📷 Take a photo</button></div>
-    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf" class="hide" />
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf,.step,.stp" class="hide" />
     <input type="file" id="cam" accept="image/*" capture="environment" class="hide" />
     <div class="g2">
       <div class="field"><label for="qty">How many pieces do you need?</label><input class="f" id="qty" type="number" min="1" step="1" placeholder="e.g. 1000" /></div>
@@ -275,7 +275,7 @@
 <section class="info alt faq"><div class="wrap">
   <span class="label-top">Questions</span>
   <h2>Good to know</h2>
-  <details><summary>How accurate is the quote?</summary><p>It is an indicative estimate, built from current material and process rates that Invictus IMC maintains. Every cost is editable, so you can enter your own rates and see the result change. Final prices are confirmed after our team reviews your drawing.</p></details><details><summary>What can I upload?</summary><p>A drawing with dimensions works best. A clear photo is fine too, and we will ask you for the sizes. We accept JPG, PNG, WebP and PDF files.</p></details><details><summary>What kinds of parts can you price?</summary><p>Metal parts, plastic parts and electronics boards. Processes include casting, CNC machining, injection moulding, sheet metal and PCB assembly.</p></details><details><summary>Does it cost anything?</summary><p>Sometimes. Whether quotes are charged and the amount are shown at the top of the page, and you see the amount before you pay.</p></details><details><summary>What happens to my drawing?</summary><p>We use it to prepare your quote and to contact you about it. Read our privacy policy for details.</p></details><details><summary>What happens after I get a quote?</summary><p>You can download it. If you want the part made, our team reviews your design and takes it forward with you.</p></details>
+  <details><summary>How accurate is the quote?</summary><p>It is an indicative estimate, built from current material and process rates that Invictus IMC maintains. Every cost is editable, so you can enter your own rates and see the result change. Final prices are confirmed after our team reviews your drawing.</p></details><details><summary>What can I upload?</summary><p>A drawing with dimensions works best. A clear photo is fine too, and we will ask you for the sizes. We accept JPG, PNG, WebP and PDF files, and 3D STEP files (.step or .stp). For a STEP file we read the size and volume right in your browser. The 3D file is not uploaded.</p></details><details><summary>What kinds of parts can you price?</summary><p>Metal parts, plastic parts and electronics boards. Processes include casting, CNC machining, injection moulding, sheet metal and PCB assembly.</p></details><details><summary>Does it cost anything?</summary><p>Sometimes. Whether quotes are charged and the amount are shown at the top of the page, and you see the amount before you pay.</p></details><details><summary>What happens to my drawing?</summary><p>We use it to prepare your quote and to contact you about it. Read our privacy policy for details.</p></details><details><summary>What happens after I get a quote?</summary><p>You can download it. If you want the part made, our team reviews your design and takes it forward with you.</p></details>
 </div></section>
 
 <section class="cta"><div class="wrap">
@@ -308,8 +308,32 @@ $('drop').onclick=()=>$('file').click();
 $('file').onchange=e=>{ if(e.target.files[0]) pick(e.target.files[0]); };
 $('camBtn').onclick=()=>$('cam').click();
 $('cam').onchange=e=>{ if(e.target.files[0]) pick(e.target.files[0]); };
+/* 3D STEP files are read here in your browser with an open-source reader. The file is not uploaded. We send only its size and volume. */
+let occtP=null;
+function loadOcct(){ if(occtP) return occtP; occtP=new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/occt-import-js.js';
+  s.onload=()=>occtimportjs({locateFile:n=>'https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/'+n}).then(res,rej); s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); }); return occtP; }
+async function readStep(f){
+  $('drop').classList.add('has'); $('dropText').innerHTML='<strong>'+esc(f.name)+'</strong><br><span class="muted">Reading your 3D model. This can take up to a minute for big files.</span>';
+  try{
+    const occt=await loadOcct(); const buf=new Uint8Array(await f.arrayBuffer());
+    await new Promise(r=>setTimeout(r,50));
+    const out=occt.ReadStepFile(buf,{linearUnit:'millimeter',linearDeflectionType:'absolute_value',linearDeflection:0.1,angularDeflection:0.4});
+    if(!out||!out.success||!out.meshes||!out.meshes.length) throw new Error('read');
+    let vol=0,tris=0,mn=[1e18,1e18,1e18],mx=[-1e18,-1e18,-1e18];
+    out.meshes.forEach(m=>{ const p=m.attributes.position.array, ix=m.index.array; tris+=ix.length/3;
+      for(let i=0;i<p.length;i+=3) for(let k=0;k<3;k++){ if(p[i+k]<mn[k]) mn[k]=p[i+k]; if(p[i+k]>mx[k]) mx[k]=p[i+k]; }
+      for(let i=0;i<ix.length;i+=3){ const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;
+        vol+=(p[a]*(p[b+1]*p[c+2]-p[b+2]*p[c+1])-p[a+1]*(p[b]*p[c+2]-p[b+2]*p[c])+p[a+2]*(p[b]*p[c+1]-p[b+1]*p[c]))/6; } });
+    vol=Math.abs(vol); const l=mx[0]-mn[0],w=mx[1]-mn[1],h=mx[2]-mn[2];
+    if(!(vol>0)||!(l>0)) throw new Error('read');
+    S.geom={name:f.name,l,w,h,volume_mm3:vol,parts:out.meshes.length,triangles:tris}; S.file='geometry'; S.mime='model/step';
+    done(f.name);
+  }catch(e){ S.file=null; S.geom=null; $('drop').classList.remove('has'); $('dropText').innerHTML='<strong>Tap to choose a file</strong><br><span class="muted">JPG, PNG, WebP, PDF or a 3D STEP file (.step, .stp)</span>';
+    msg('msg1','We could not read this 3D file. Please check that it is a STEP file, or upload a drawing as a PDF or picture instead.'); }
+}
 function pick(f){
-  S.file=null; msg('msg1','');
+  S.file=null; S.geom=null; msg('msg1','');
+  if(/\.(step|stp)$/i.test(f.name)){ if(f.size>40*1024*1024){ msg('msg1','This 3D file is over 40 MB. Please upload a drawing as a PDF instead.'); return; } readStep(f); return; }
   if(!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type)){ msg('msg1','Please upload a JPG, PNG, WebP or PDF file.'); return; }
   if(f.type==='application/pdf'){
     if(f.size>3*1024*1024){ msg('msg1','This PDF is over 3 MB. Please compress it or upload a screenshot of the drawing.'); return; }
@@ -359,7 +383,7 @@ $('goBtn').onclick=async()=>{
   try{
     const send=async pid=>{
       const ac=new AbortController(), to=setTimeout(()=>ac.abort(),75000);
-      try{ const r=await fetch('/api/quote-analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email,qty,file:S.file,mimeType:S.mime,payment_id:pid||undefined}),signal:ac.signal}); const d=await r.json().catch(()=>({})); return {r,d}; }
+      try{ const r=await fetch('/api/quote-analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone,email,qty,file:S.geom?undefined:S.file,geometry:S.geom||undefined,mimeType:S.mime,payment_id:pid||undefined}),signal:ac.signal}); const d=await r.json().catch(()=>({})); return {r,d}; }
       finally{ clearTimeout(to); }
     };
     let {r,d}=await send(S.payId);
@@ -410,7 +434,7 @@ function renderReview(){
     if(a.industry==='metal'&&nd.thick) h+=fld('r_th','Sheet thickness (mm) *',rnum('r_th',a.sheet_thickness_mm||2,true),'The thickness of the metal sheet.');
     if(a.industry==='plastic'&&nd.thick) h+=fld('r_wl','Wall thickness (mm) *',rnum('r_wl',a.wall_thickness_mm||2.5,true),'How thick the plastic wall is. Most parts are 2 to 3 mm.');
     adv+=fld('r_form','Shape',`<select class="f" id="r_form">${opt([['solid','Solid part'],['sheet','Sheet / plate part'],['hollow','Hollow part'],['profile','Same profile along length']],a.form)}</select>`);
-    adv+=fld('r_fill','How solid is it?',num('r_fill',a.fill_factor,'0.01'),'1 = a full solid block. 0.2 = mostly empty space.');
+    adv+=fld('r_fill','How solid is it?',num('r_fill',a.fill_factor,'0.0001'),'1 = a full solid block. 0.2 = mostly empty space.');
     adv+=fld('r_cx','How detailed is it?',num('r_cx',a.complexity,'1'),'1 = simple block. 5 = many small details.');
     adv+=fld('r_tol','How precise?',`<select class="f" id="r_tol">${opt([['loose','Loose'],['standard','Standard'],['tight','Tight'],['precision','Precision']],a.tolerance_class)}</select>`,'Standard is fine for most parts.');
     adv+=fld('r_fin','Surface finish',`<select class="f" id="r_fin">${opt([['as_made','As made'],['machined','Machined'],['polished','Polished'],['coated','Painted / coated'],['plated','Plated'],['anodised','Anodised']],a.surface_finish)}</select>`);
@@ -455,7 +479,7 @@ function readReview(){
     if(g('r_mat')) a.material_key=g('r_mat');
     else a.material_key=(S.materials.find(m=>m[2]===(a.industry==='plastic'?'plastic':'metal'))||[a.material_key])[0];
     if($('r_grade')){ const gt=g('r_grade').trim(); a.grade_text=gt; if(gt){ if(!isU(a.grade_source)) a.grade_source='user'; } else a.grade_source='unknown'; }
-    if($('r_l')){ if(n('r_l')>0&&n('r_w')>0&&n('r_h')>0){ a.dimensions_mm={l:n('r_l'),w:n('r_w'),h:n('r_h')}; if(!isU(a.dimensions_source)) a.dimensions_source='user'; } a.form=g('r_form'); a.fill_factor=n('r_fill')||0.35; a.complexity=n('r_cx')||3; a.tolerance_class=g('r_tol'); a.surface_finish=g('r_fin'); a.hollow=a.form==='hollow'; a.constant_cross_section=a.form==='profile'; }
+    if($('r_l')){ if(n('r_l')>0&&n('r_w')>0&&n('r_h')>0){ a.dimensions_mm={l:n('r_l'),w:n('r_w'),h:n('r_h')}; if(!isU(a.dimensions_source)) a.dimensions_source='user'; } a.form=g('r_form'); a.fill_factor=n('r_fill')||0.35; if(a.fill_factor<0.002) a.fill_factor=0.002; a.complexity=n('r_cx')||3; a.tolerance_class=g('r_tol'); a.surface_finish=g('r_fin'); a.hollow=a.form==='hollow'; a.constant_cross_section=a.form==='profile'; }
     if($('r_th')){ const t=n('r_th')||0; if(t>0||a.form!=='sheet'){ a.sheet_thickness_mm=t; if(t>0&&!isU(a.thickness_source)) a.thickness_source='user'; } a.bends=Math.round(n('r_bn')||0); a.hole_count=Math.round(n('r_hc')||0); }
     if($('r_wl')){ const t=n('r_wl'); if(t>0){ a.wall_thickness_mm=t; if(!isU(a.thickness_source)) a.thickness_source='user'; } }
   } else { if(n('e_l')>0&&n('e_w')>0&&!isU(a.dimensions_source)) a.dimensions_source='user'; a.electronics={board_l_mm:n('e_l')||a.electronics.board_l_mm||80,board_w_mm:n('e_w')||a.electronics.board_w_mm||50,layers:Math.round(n('e_ly')||2),component_count:Math.round(n('e_c')||40),through_hole_count:Math.round(n('e_t')||0),needs_enclosure:a.electronics.needs_enclosure}; }
