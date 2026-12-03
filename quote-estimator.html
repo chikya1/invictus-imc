@@ -98,13 +98,14 @@
     .spin { display:inline-block; width:14px; height:14px; border:2px solid rgba(0,0,0,.2); border-top-color:var(--void); border-radius:50%; animation:sp .8s linear infinite; vertical-align:-2px; margin-right:8px; }
     @keyframes sp { to { transform:rotate(360deg); } }
     .only-print { display:none; }
+    .dt { width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; } .dt td { padding:5px 4px; border-bottom:1px solid var(--border); vertical-align:top; } .dt td:last-child { text-align:right; white-space:nowrap; } .dt .ed { color:var(--gold); font-size:10px; letter-spacing:1px; text-transform:uppercase; margin-left:6px; }
     @media (max-width:800px){ .g2,.g3,.split { grid-template-columns:1fr; } h1 { font-size:28px; } .big { font-size:34px; }
       main { padding:18px 14px 90px; } .hero { padding:28px 16px 30px; } .panel { padding:18px 16px; }
       input.f, select.f { font-size:16px; min-height:48px; } .btn { width:100%; min-height:50px; margin-right:0; } .btn.alt { margin-bottom:8px; }
       .steps { flex-wrap:nowrap; overflow-x:auto; } .steps span { white-space:nowrap; font-size:9px; padding:7px 9px; }
       .drop { padding:22px 14px; }
       .actions { position:sticky; bottom:0; background:#fff; padding:10px 0 12px; border-top:1px solid var(--border); display:flex; flex-direction:column-reverse; gap:8px; z-index:5; } .actions .btn { margin:0; } }
-    @media print { .info, .cta, .foot, .topbar, .hero, .steps, .noprint, .btn, #stepUpload, #stepReview, #stepOptions { display:none !important; } .only-print { display:block; } body { background:#fff; } .panel { border:1px solid #ccc; } .split { grid-template-columns:1fr 1fr; } }
+    @media print { .info, .cta, .foot, .topbar, .hero, .steps, .noprint, .btn, #stepUpload, #stepReview, #stepOptions { display:none !important; } .only-print { display:block; } body { background:#fff; } .panel { border:1px solid #ccc; } .split { display:block; } .split > * { margin-bottom:14px; } @page { margin:12mm; } #qDetails { break-inside:avoid; } }
     .proc { display:grid; grid-template-columns:1fr auto; gap:2px 12px; width:100%; text-align:left; font-family:var(--sans); background:var(--white); border:1px solid var(--border); padding:12px 14px; margin-top:8px; cursor:pointer; color:var(--ink); }
     .proc:hover { border-color:var(--gold-border); } .proc.on { border-color:var(--gold); border-left:3px solid var(--gold); background:var(--gold-dim); }
     .proc:disabled { cursor:not-allowed; opacity:.7; }
@@ -212,6 +213,7 @@
           <div class="muted" style="margin-top:10px">Order total for <strong id="qQty"></strong> pieces</div>
           <div class="big" style="font-size:28px" id="qTotal"></div>
           <div class="bk" id="qBk" style="margin-top:14px"></div>
+          <div id="qDetails" style="margin-top:20px"></div>
         </div>
         <div class="panel noprint" id="procPanel"><span class="label-top">Manufacturing process</span><p class="muted" id="procHelp">The best process can change with quantity. Switch any time before you finalise and the price updates.</p><div id="procList"></div></div>
         <div class="panel noprint" id="numPanel"><span class="label-top">Change the numbers</span><p class="muted">Use your own rates, discounts and local prices. The estimate updates as you type.</p>
@@ -558,6 +560,18 @@ function renderQuote(){
   $('qTlText').textContent='About '+L.total+' days: '+(L.tooling?'tooling '+L.tooling+'d, ':'')+'production '+L.production+'d, finishing '+L.finishing+'d, shipping '+L.shipping+'d. Assumes one machine or line; more capacity shortens production.';
   $('qCurve').innerHTML='<tr><th>Quantity</th><th>Per piece</th></tr>'+(R.curve||[]).map(c=>`<tr class="${c.qty===S.qty?'cur':''}"><td>${c.qty.toLocaleString('en-IN')}${c.qty===S.qty?' (yours)':''}</td><td>${c.unit==null?'Not suitable':inr(c.unit)}</td></tr>`).join('');
   $('qNotes').innerHTML=(o.notes||[]).map(n=>`<div class="banner warn">${esc(n)}</div>`).join('');
+  (function(){
+    const A=S.analysis, dm=A.dimensions_mm||{}, ov=S.overrides[S.selected]||{};
+    const FIN={as_made:'As made',machined:'Machined',polished:'Polished',coated:'Painted / coated',plated:'Plated',anodised:'Anodised'}, TOLN={loose:'Loose',standard:'Standard',tight:'Tight',precision:'Precision'};
+    const f=v=>{ const n=Number(v); return isFinite(n)?n.toLocaleString('en-IN',{maximumFractionDigits:2}):esc(v); };
+    const d=[['Part',A.part_name],['Process',o.name],['Material',R.material_label+(A.grade_text?' ('+A.grade_text+')':'')],['Overall size',f(dm.l)+' x '+f(dm.w)+' x '+f(dm.h)+' mm'],['Quantity',S.qty.toLocaleString('en-IN')+' pieces']];
+    if(A.make_route==='tube'&&A.tube&&A.tube.od_mm>0) d.push(['Pipe',(A.tube.shape==='square'?'Square tube ':'Round pipe ')+f(A.tube.od_mm)+' x '+f(A.tube.wall_mm)+' mm wall']);
+    d.push(['Surface finish',FIN[A.surface_finish]||'As made'],['Tolerance',TOLN[A.tolerance_class]||'Standard']);
+    const rows=d.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+    const nums=(o.inputs||[]).filter(i=>o.values&&o.values[i.key]!=null).map(i=>`<tr><td>${esc(i.label)}${Object.prototype.hasOwnProperty.call(ov,i.key)?'<span class="ed">edited</span>':''}</td><td>${f(o.values[i.key])} ${esc(i.unit||'')}</td></tr>`).join('');
+    const as=(A.assumptions||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+    $('qDetails').innerHTML=`<span class="label-top">Design details</span><table class="dt">${rows}</table><span class="label-top" style="margin-top:16px;display:block">Numbers used in this quote</span><table class="dt">${nums}</table>`+(as?`<span class="label-top" style="margin-top:16px;display:block">Assumptions</span><ul class="plain">${as}</ul>`:'');
+  })();
   $('qQtyIn').value=S.qty; renderProcs(); lockUI();
   if(!$('qInputs').dataset.proc||$('qInputs').dataset.proc!==S.selected){
     $('qInputs').dataset.proc=S.selected;
