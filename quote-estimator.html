@@ -134,6 +134,7 @@
     .foot a { color:var(--mid); margin:0 8px; }
     @media (max-width:800px){ .info { padding:34px 16px; } .info h2 { font-size:26px; } .cta .btn { width:100%; } }
   </style>
+<script src="/analytics.js" defer></script>
 </head>
 <body>
 <div class="topbar"><a class="logo" href="/">Invictus</a><a class="back" href="/">← Back to site</a></div>
@@ -292,7 +293,7 @@ const inr=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2,min
 const inr0=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const S={id:null,qty:0,analysis:null,materials:[],overrides:{},result:null,selected:null,edited:false,final:false,file:null,mime:null,timer:null};
 
-function setStep(n){ ['stepUpload','stepReview','stepOptions','stepQuote'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));
+function setStep(n){ if(window.imcTrack) imcTrack('quote_step_'+n); ['stepUpload','stepReview','stepOptions','stepQuote'].forEach((id,i)=>$(id).classList.toggle('hide',i!==n-1));
   [1,2,3,4].forEach(i=>{const e=$('s'+i);e.className=i===n?'on':(i<n?'done':'');}); window.scrollTo({top:0,behavior:'smooth'}); }
 const STAGES=['Identifying the part','Checking the material','Reading the sizes','Getting your options ready'];
 let stageTimer=null;
@@ -484,7 +485,7 @@ function renderOptions(){
     <button class="btn" data-id="${esc(o.id)}" type="button">Choose this process</button></div>`;}).join('');
   $('opts').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>choose(b.dataset.id));
 }
-async function choose(id){ S.selected=id; const d=await calc(id); if(!d) return; renderQuote(); setStep(4); }
+async function choose(id){ if(window.imcTrack) imcTrack('quote_process_chosen'); S.selected=id; const d=await calc(id); if(!d) return; renderQuote(); setStep(4); }
 
 /* ---------- quote ---------- */
 $('qBack').onclick=()=>setStep(3);
@@ -542,6 +543,7 @@ function doPrint(){ $('printMeta').textContent='FINAL QUOTE · Reference '+Strin
 $('finBtn').onclick=()=>showFin('finConfirm');
 $('finNo').onclick=()=>showFin('finStart');
 $('finYes').onclick=async()=>{
+  if(window.imcTrack) imcTrack('quote_finalised');
   $('finYes').disabled=true;
   clearTimeout(S.timer);
   const d=await calc(S.selected);

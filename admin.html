@@ -472,6 +472,10 @@
           <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" stroke="currentColor" stroke-width="1"/><rect x="8" y="1" width="5" height="5" stroke="currentColor" stroke-width="1"/><rect x="1" y="8" width="5" height="5" stroke="currentColor" stroke-width="1"/><rect x="8" y="8" width="5" height="5" stroke="currentColor" stroke-width="1"/></svg>
           Dashboard
         </div>
+        <div class="sidebar-link" onclick="showTab('analytics', this)">
+          <svg viewBox="0 0 14 14" fill="none"><path d="M2 12V7M6 12V3M10 12V6M13 12H1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Analytics
+        </div>
       </div>
       <div class="sidebar-divider"></div>
       <div class="sidebar-section">
@@ -761,6 +765,14 @@
             <tr><td colspan="11" class="table-empty">Loading...</td></tr>
           </tbody>
         </table>
+      </div>
+
+      <div class="tab-panel" id="tab-analytics">
+        <div class="page-title">Site <em>Analytics</em></div>
+        <div class="page-subtitle">Anonymous visits to invictusimc.com: where people come from, what they click and how long they stay. No IP addresses are stored.</div>
+        <div style="margin:12px 0;">Period: <select class="form-select" id="an-days" style="width:auto;display:inline-block;" onchange="anLoad()"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select>
+          <span id="an-msg" style="font-size:12px;color:var(--muted);margin-left:10px;"></span></div>
+        <div id="an-body"></div>
       </div>
 
       <div class="tab-panel" id="tab-rates">
@@ -1706,6 +1718,7 @@
     if (name === 'rates') loadRates();
     if (name === 'buyer-accounts') baLoad();
     if (name === 'manufacturer-accounts') maLoad();
+    if (name === 'analytics') anLoad();
     if (name === 'projects') loadAcceptanceProjects();
     if (name === 'project-mgmt') loadMgmtProjects();
     if (name === 'archived') loadArchivedProjects();
@@ -1878,6 +1891,30 @@
   function maCopy() {
     const t = document.getElementById('ma-text'); t.select();
     try { navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
+  }
+  // ---------- Analytics tab ----------
+  async function anLoad() {
+    const m = document.getElementById('an-msg'), body = document.getElementById('an-body');
+    if (!RATES_KEY) { m.textContent = 'Log in again to load analytics.'; return; }
+    m.textContent = 'Loading...';
+    try {
+      const r = await fetch('/api/admin-analytics?days=' + document.getElementById('an-days').value, { headers: { Authorization: 'Bearer ' + RATES_KEY } });
+      const d = await r.json(); if (!r.ok) { m.textContent = d.error || 'Could not load.'; return; }
+      m.textContent = '';
+      const box = (a, b) => `<div style="border:1px solid var(--border,#ddd);border-radius:8px;padding:10px 14px;min-width:130px;"><div style="font-size:22px;font-weight:600;">${a}</div><div style="font-size:11px;color:var(--muted)">${b}</div></div>`;
+      const mmss = s => Math.floor(s / 60) + 'm ' + String(s % 60).padStart(2, '0') + 's';
+      const bars = (list, fmt) => { const mx = Math.max(1, ...list.map(x => x.v)); return list.length ? list.map(x => `<div style="display:flex;align-items:center;gap:8px;font-size:12px;margin:3px 0;"><div style="width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${rEsc(x.k)}">${rEsc(x.k)}</div><div style="flex:1;background:var(--faint,#eee);height:10px;"><div style="width:${Math.round(100 * x.v / mx)}%;background:var(--gold,#C8860A);height:10px;"></div></div><div style="width:90px;text-align:right;">${fmt ? fmt(x) : x.v}</div></div>`).join('') : '<div class="td-muted" style="font-size:12px;">No data yet.</div>'; };
+      const sec = (t, inner) => `<div class="section-header" style="margin-top:26px;"><div class="section-title">${t}</div></div>${inner}`;
+      const mx = Math.max(1, ...d.series.map(x => x.views));
+      const chart = `<div style="display:flex;align-items:flex-end;gap:2px;height:90px;">${d.series.map(x => `<div title="${x.day}: ${x.visitors} visitors, ${x.views} views" style="flex:1;background:var(--gold,#C8860A);height:${Math.max(2, Math.round(90 * x.views / mx))}px;opacity:.85;"></div>`).join('')}</div><div class="td-muted" style="font-size:11px;">Page views per day. Hover a bar for the day.</div>`;
+      body.innerHTML = `<div style="display:flex;gap:12px;flex-wrap:wrap;">${box(d.totals.visitors, 'Visitors')}${box(d.totals.sessions, 'Visits')}${box(d.totals.pageviews, 'Page views')}${box(mmss(d.totals.avg_seconds), 'Average time on a page')}</div>`
+        + sec('Visits per day', chart)
+        + sec('Where visitors come from', bars(d.sources))
+        + sec('Top pages', bars(d.pages, x => x.v + ' views | ' + mmss(x.avg)))
+        + sec('Instant Quote funnel', bars(d.funnel) + '<div class="td-muted" style="font-size:11px;">Counts are visits. The drop between rows shows where people leave.</div>')
+        + sec('Buttons and links clicked', bars(d.clicks))
+        + sec('Devices', bars(d.devices)) + sec('Browsers', bars(d.browsers)) + sec('Country / state', bars(d.places));
+    } catch (e) { m.textContent = 'Could not load.'; }
   }
   // ---------- Private Orders tab ----------
   let PO_META = { buyers: [], manufacturers: [] };
