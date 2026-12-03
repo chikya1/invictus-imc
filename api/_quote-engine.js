@@ -29,9 +29,10 @@ export const RATES = {
   cnc_rate_metal: 1100, cnc_rate_plastic: 900, laser_rate: 1800, press_rate: 1000,
   cnc_setup: 4000, cnc_setup_per_complexity: 1800,
   stock_block_premium_plastic: 2.2,
-  labour_per_piece: { cnc: 15, sheet: 10, casting: 20, forging: 15, extrusion: 6, print: 40, injection: 1.5, vacuum: 150, blow: 2, pcb: 4 },
+  labour_per_piece: { fab: 300, cnc: 15, sheet: 10, casting: 20, forging: 15, extrusion: 6, print: 40, injection: 1.5, vacuum: 150, blow: 2, pcb: 4 },
   packaging: 5, transport: 4, margin_pct: 15,
-  inr_cm3_metal_print: 350, inr_cm3_titanium_print: 700, inr_cm3_plastic_print: 22
+  inr_cm3_metal_print: 350, inr_cm3_titanium_print: 700, inr_cm3_plastic_print: 22,
+  tube_factor: 1.2, tube_cut_cost: 15, tube_notch_cost: 20, tube_bend_cost: 40, weld_rate_m: 400, weld_fitup_joint: 30, fab_setup: 15000
 };
 
 // ---------- central rates ----------
@@ -253,6 +254,53 @@ function print3d(a, qty, ov, mkey, plastic) {
   return wrap(base, g, a, qty, o);
 }
 
+
+/* ---------- TUBE AND PIPE FABRICATION (standard tube is BOUGHT at market rate, never made from scratch) ---------- */
+function tubeFab(a, qty, ov, mkey) {
+  const m = MATERIALS[mkey]; if (!m || m[1] !== 'metal') return null;
+  const t = a.tube || {}, round = t.shape !== 'square';
+  const size = num(t.od_mm, 0), wall = num(t.wall_mm, 0);
+  if (!size || !wall || wall * 2 >= size) return null;
+  const inner = size - 2 * wall;
+  const areaMm2 = round ? Math.PI / 4 * (size * size - inner * inner) : (size * size - inner * inner);
+  const perimMm = round ? Math.PI * size : 4 * size;
+  const g = geometry(a);
+  const lenEstM = g.partCm3 * 1000 / areaMm2 / 1000;               // total tube length implied by the model volume
+  const kgPerM = areaMm2 * m[2] / 1000;
+  const weldMult = /stainless/.test(mkey) ? 2.2 : (mkey === 'aluminium' ? 2.5 : 1);
+  const first = pick({ tube_length_m: lenEstM }, ov), lengthM = first.tube_length_m;
+  const pcsDef = Math.max(1, Math.round(lengthM * 1000 / 450));
+  const o = pick(Object.assign({
+    tube_rate: m[3] * RATES.tube_factor, tube_length_m: lenEstM, pieces: pcsDef, bends: Math.max(0, Math.round(num(t.bends, pcsDef * 0.3))), joints: Math.max(1, Math.round(pcsDef * 1.2)),
+    cut_cost: RATES.tube_cut_cost, notch_cost: RATES.tube_notch_cost, bend_cost: RATES.tube_bend_cost, weld_rate_m: RATES.weld_rate_m * weldMult, fitup_joint: RATES.weld_fitup_joint,
+    setup_cost: RATES.fab_setup, other_parts: num(t.other_parts_inr, 0), labour: RATES.labour_per_piece.fab
+  }, COMMON), ov);
+  const kg = kgPerM * o.tube_length_m * 1.08;                        // 8% cutting offcuts
+  const weldM = o.joints * perimMm / 1000;
+  const lines = [
+    { label: 'Standard ' + (round ? 'round' : 'square') + ' tube ' + size + ' x ' + wall + ' mm, ' + r2(o.tube_length_m) + ' m, ' + r2(kg) + ' kg (bought ready-made)', amount: kg * o.tube_rate },
+    { label: 'Cutting to length (' + o.pieces + ' pieces)', amount: o.pieces * o.cut_cost },
+    { label: 'End notching and coping (' + o.pieces * 2 + ' ends)', amount: o.pieces * 2 * o.notch_cost },
+    { label: 'Bending (' + o.bends + ' bends)', amount: o.bends * o.bend_cost },
+    { label: 'Fit-up and welding (' + o.joints + ' joints, ' + r2(weldM) + ' m of weld)', amount: weldM * o.weld_rate_m + o.joints * o.fitup_joint },
+    { label: 'Jigs and fixtures (shared across order)', amount: o.setup_cost / qty },
+    { label: 'Plates, brackets and other parts', amount: o.other_parts },
+    { label: 'Labour', amount: o.labour }
+  ].filter(l => l.amount > 0);
+  const gFin = Object.assign({}, g, { areaCm2: perimMm * o.tube_length_m * 1000 / 100 });   // surface of the tube, not of the bounding box
+  const mins = o.pieces * 3 + o.bends * 2 + o.joints * 4;
+  const base = { id: 'tube_fab', name: 'Tube and pipe fabrication (cut, bend, weld)', group: 'metal', lines, wastage_pct: 8, tooling_cost: o.setup_cost,
+    strength: 'Good (standard tube, welded joints)', finish: 'Weld joints are cleaned. Paint or coating is priced under surface finishing', min_qty_note: 'Good from 1 piece. Cheaper per piece with a repeat jig',
+    lead: leadDays(3, qty * mins / 60 / 8 / 2 + 2, 2), steps: ['Buy standard tube from the market', 'Cut to length', 'Notch and bend', 'Fit up on a jig and weld', 'Clean, inspect and finish'],
+    inputs: [field('tube_rate', 'Tube rate', 'INR/kg'), field('tube_length_m', 'Total tube length', 'm'), field('pieces', 'Number of tube pieces', 'nos'), field('bends', 'Number of bends', 'nos'), field('joints', 'Number of weld joints', 'nos'),
+      field('cut_cost', 'Cost per cut', 'INR'), field('notch_cost', 'Cost per notched end', 'INR'), field('bend_cost', 'Cost per bend', 'INR'), field('weld_rate_m', 'Welding rate', 'INR/m'), field('fitup_joint', 'Fit-up per joint', 'INR'),
+      field('setup_cost', 'Jigs and fixtures (one-time)', 'INR'), field('other_parts', 'Plates, brackets and other parts', 'INR/pc'), field('labour', 'Labour per piece', 'INR'), field('packaging', 'Packaging', 'INR/pc'), field('transport', 'Transport', 'INR/pc'), field('margin_pct', 'Margin', '%')],
+    values: o, fit: 3 };
+  const res = wrap(base, gFin, a, qty, o);
+  res.notes = ['Tube length is estimated from the volume of your 3D model. Please check it, and add plates and brackets under "Plates, brackets and other parts".'];
+  return res;
+}
+
 /* ---------- PLASTIC PROCESSES ---------- */
 function injection(a, qty, ov, mkey) {
   const m = MATERIALS[mkey], g = geometry(a), c = Math.min(5, Math.max(1, num(a.complexity, 3)));
@@ -370,7 +418,10 @@ export function calcAll(a, qty, overrides) {
   const fam = MATERIALS[mkey][1];
   const opts = [];
   const run = (key, fn, ...args) => { try { const r = fn(a, qty, ov[key] || {}, ...args); if (r) { r.id = key; opts.push(r); } } catch (e) { /* skip */ } };
-  if (industry === 'metal' && fam === 'metal') {
+  if (industry === 'metal' && fam === 'metal' && a.make_route === 'tube') {
+    // Built from standard pipe or tube: only the fabrication route makes sense. We never price making the tube itself.
+    run('tube_fab', (aa, q, o) => tubeFab(aa, q, o, mkey));
+  } else if (industry === 'metal' && fam === 'metal') {
     run('cnc', (aa, q, o) => cnc(aa, q, o, mkey, false));
     run('sheet', (aa, q, o) => sheetMetal(aa, q, o, mkey));
     run('cast_sand', (aa, q, o) => casting(aa, q, o, mkey, 'sand'));

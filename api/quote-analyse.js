@@ -48,6 +48,8 @@ Return ONLY valid JSON, no markdown, no code fences, exactly this shape:
   "assumptions": ["each guess you had to make, in plain words"],
   "questions_for_user": ["things the user should confirm, such as grade of steel or surface finish"],
   "dfm_warnings": ["manufacturing risks you can see, such as walls too thin or sharp internal corners"],
+  "make_route": "tube" only if the part is a welded frame or fabrication made from standard pipe or tube (round or square), otherwise "auto",
+  "tube": { "shape": "round" | "square", "od_mm": outside diameter or side in mm, 0 if unknown, "wall_mm": wall thickness in mm, 0 if unknown },
   "electronics": { "board_l_mm": number, "board_w_mm": number, "layers": integer, "component_count": integer, "through_hole_count": integer, "needs_enclosure": true or false }
 }
 Rules: if a dimension is printed on the drawing, use it and set dimensions_source to "printed". If there is none, still give your best guess in dimensions_mm but set dimensions_source to "estimated" or "unknown" and dimensions_confidence to low. Never present a guess as printed. Set grade_source to "printed" only if the grade is written on the drawing. Use only the material_key values listed. For electronics, fill the electronics object and use rough values for the rest. If the file is not a manufacturable part, set industry to "other" and explain in description. Be honest about uncertainty.`;
@@ -87,6 +89,8 @@ function clean(a) {
     wall_thickness_mm: clamp(a.wall_thickness_mm, 0, 30, 0),
     hollow: !!a.hollow,
     constant_cross_section: !!a.constant_cross_section,
+    make_route: a.make_route === 'tube' ? 'tube' : 'auto',
+    tube: { shape: (a.tube && a.tube.shape === 'square') ? 'square' : 'round', od_mm: clamp(a.tube && a.tube.od_mm, 0, 500, 0), wall_mm: clamp(a.tube && a.tube.wall_mm, 0, 50, 0), length_m: clamp(a.tube && a.tube.length_m, 0, 5000, 0), bends: Math.round(clamp(a.tube && a.tube.bends, 0, 2000, 0)), other_parts_inr: clamp(a.tube && a.tube.other_parts_inr, 0, 1e7, 0) },
     features: strs(a.features), assumptions: strs(a.assumptions), questions_for_user: strs(a.questions_for_user), dfm_warnings: strs(a.dfm_warnings),
     electronics: { board_l_mm: clamp(e.board_l_mm, 5, 600, 80), board_w_mm: clamp(e.board_w_mm, 5, 600, 50), layers: Math.round(clamp(e.layers, 1, 16, 2)), component_count: Math.round(clamp(e.component_count, 0, 5000, 40)), through_hole_count: Math.round(clamp(e.through_hole_count, 0, 1000, 4)), needs_enclosure: !!e.needs_enclosure }
   };
@@ -107,8 +111,9 @@ function fromGeometry(g) {
     dimensions_mm: { l: dims[0], w: dims[1], h: dims[2] }, dimensions_confidence: 'high', dimensions_source: 'printed',
     thickness_source: 'unknown', grade_text: '', grade_source: 'unknown', fill_factor: fill, complexity,
     tolerance_class: 'standard', surface_finish: 'as_made', sheet_thickness_mm: 0, bends: 0, hole_count: 0, wall_thickness_mm: 0, hollow: false, constant_cross_section: false,
+    make_route: fill < 0.08 ? 'tube' : 'auto', tube: { shape: 'round', od_mm: 0, wall_mm: 0 },
     features: [], assumptions: [`Size and volume were measured from your 3D model (${parts} solid${parts === 1 ? '' : 's'}, about ${(vol / 1000).toFixed(1)} cm3). We assumed the model is in millimetres.`],
-    questions_for_user: ['Please choose the material and grade.', 'Please check the process and the surface finish.'], dfm_warnings: [], electronics: {}
+    questions_for_user: (fill < 0.08 ? ['This looks like a frame made from pipe or tube. Please enter the pipe size and wall thickness. We price standard tube bought ready-made, then cutting, bending and welding.'] : []).concat(['Please choose the material and grade.', 'Please check the process and the surface finish.']), dfm_warnings: [], electronics: {}
   });
 }
 

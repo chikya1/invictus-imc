@@ -423,7 +423,7 @@ function fld(id,label,html,help){return `<div class="field"><label for="${id}">$
 function num(id,val,step){return `<input class="f" id="${id}" type="number" min="0" step="${step||'any'}" value="${esc(val)}" />`;}
 const andJoin=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l.join('');
 const isU=v=>v==='printed'||v==='user';
-function needs(a){ return { dims:!isU(a.dimensions_source), grade:a.industry!=='electronics'&&!isU(a.grade_source), thick:!isU(a.thickness_source)&&((a.industry==='metal'&&a.form==='sheet')||a.industry==='plastic') }; }
+function needs(a){ const tb=a.industry==='metal'&&a.make_route==='tube'; return { dims:!isU(a.dimensions_source), grade:a.industry!=='electronics'&&!isU(a.grade_source), thick:!tb&&!isU(a.thickness_source)&&((a.industry==='metal'&&a.form==='sheet')||a.industry==='plastic'), tube:tb&&!((a.tube&&a.tube.od_mm>0)&&(a.tube&&a.tube.wall_mm>0)) }; }
 function rnum(id,val,needed,step){ return `<input class="f" id="${id}" type="number" min="0" step="${step||'any'}" value="${needed?'':esc(val)}" placeholder="${needed?'AI guess: '+esc(val):''}" />`; }
 const GRADES={mild_steel:['IS 2062 E250','IS 2062 E350','EN8','C45','EN1A'],alloy_steel:['EN19','EN24','EN31','SAE 4140','D2','H13'],stainless_304:['SS 304','SS 304L'],stainless_316:['SS 316','SS 316L'],aluminium:['6061-T6','6063-T5','7075-T6','5052','ADC12 (die cast)','LM6 (cast)'],brass:['CZ121 (free cutting)','CZ108'],copper:['ETP C11000','OFHC C10200'],cast_iron:['FG200','FG260','SG 500/7'],zinc_alloy:['Zamak 3','Zamak 5'],titanium:['Grade 2','Grade 5 (Ti-6Al-4V)'],abs:['General purpose','Flame retardant (FR)'],pp:['Homopolymer','Copolymer','Talc filled'],hdpe:['Injection grade','Blow moulding grade','Pipe grade'],pc:['General purpose','Glass filled','UV stabilised'],pa6:['PA6 unfilled','PA6 GF30','PA66','PA66 GF30'],pom:['Homopolymer','Copolymer'],pvc:['Rigid','Flexible'],tpu:['Shore 85A','Shore 95A'],pet:['Bottle grade','Sheet grade']};
 function gradeField(a){
@@ -432,7 +432,7 @@ function gradeField(a){
 }
 function renderReview(){
   const a=S.analysis, nd=needs(a);
-  const need=[nd.dims&&'the sizes',nd.thick&&'the thickness',nd.grade&&'the material grade'].filter(Boolean);
+  const need=[nd.dims&&'the sizes',nd.thick&&'the thickness',nd.grade&&'the material grade',nd.tube&&'the pipe size'].filter(Boolean);
   const q=need.length?['warn','We could not read '+andJoin(need)+' from your design. Please fill the boxes marked * below. We do not guess these, because a wrong size gives a wrong price.']
     : ['ok','We found the sizes and grade on your design. Please still check them below.'];
   $('qualityBanner').innerHTML=`<div class="banner ${q[0]}">${esc(q[1])}</div>`;
@@ -443,6 +443,15 @@ function renderReview(){
   if(a.industry!=='electronics'){
     h+=fld('r_mat','Material'+(a.material_confidence==='low'?' (please confirm)':''),`<select class="f" id="r_mat">${opt(mats,a.material_key)}</select>`,'Pick the closest one.');
     h+=fld('r_grade','Material grade'+(nd.grade?' *':''),gradeField(a),'The exact grade is written on most drawings. Choose Other to type your own.');
+    if(a.industry==='metal'){
+      const tb=a.make_route==='tube', t=a.tube||{};
+      h+=fld('r_route','How is it made?',`<select class="f" id="r_route">${opt([['auto','Let us choose the best way'],['tube','Welded frame made from standard pipe or tube']],a.make_route||'auto')}</select>`,'Pipe and tube are bought ready-made at market price. We never price making the pipe itself.');
+      if(tb){
+        h+=fld('r_tshape','Pipe shape',`<select class="f" id="r_tshape">${opt([['round','Round pipe'],['square','Square or rectangular tube']],t.shape||'round')}</select>`);
+        h+=fld('r_tod','Pipe outer size (mm) *',rnum('r_tod',t.od_mm||0,!(t.od_mm>0)),'Outside diameter, or the side of a square tube. A common frame pipe is 25 mm.');
+        h+=fld('r_twall','Pipe wall thickness (mm) *',rnum('r_twall',t.wall_mm||0,!(t.wall_mm>0)),'Common frame pipe has a wall of 1.5 to 3 mm.');
+      }
+    }
     h+=fld('r_l','Length (mm)'+(nd.dims?' *':''),rnum('r_l',a.dimensions_mm.l,nd.dims),'The longest side. 25 mm is about 1 inch.');
     h+=fld('r_w','Width (mm)'+(nd.dims?' *':''),rnum('r_w',a.dimensions_mm.w,nd.dims),'The next longest side.');
     h+=fld('r_h','Height (mm)'+(nd.dims?' *':''),rnum('r_h',a.dimensions_mm.h,nd.dims),'The shortest side, or the thickness of the whole part.');
@@ -453,7 +462,8 @@ function renderReview(){
     adv+=fld('r_cx','How detailed is it?',num('r_cx',a.complexity,'1'),'1 = simple block. 5 = many small details.');
     adv+=fld('r_tol','How precise?',`<select class="f" id="r_tol">${opt([['loose','Loose'],['standard','Standard'],['tight','Tight'],['precision','Precision']],a.tolerance_class)}</select>`,'Standard is fine for most parts.');
     adv+=fld('r_fin','Surface finish',`<select class="f" id="r_fin">${opt([['as_made','As made'],['machined','Machined'],['polished','Polished'],['coated','Painted / coated'],['plated','Plated'],['anodised','Anodised']],a.surface_finish)}</select>`);
-    if(a.industry==='metal'){ if(!nd.thick) adv+=fld('r_th','Sheet thickness (mm)',num('r_th',a.sheet_thickness_mm),'Use 0 if it is not a sheet part.'); adv+=fld('r_bn','Number of bends',num('r_bn',a.bends,'1')); adv+=fld('r_hc','Number of holes',num('r_hc',a.hole_count,'1')); }
+    if(a.industry==='metal'&&a.make_route==='tube'){ const t=a.tube||{}; adv+=fld('r_tlen','Total pipe length (m)',num('r_tlen',t.length_m||'','any'),'Leave empty and we work it out from the volume of your 3D model.'); adv+=fld('r_tbend','Number of bends',num('r_tbend',t.bends||'','1')); adv+=fld('r_toth','Plates, brackets and other parts (INR per piece)',num('r_toth',t.other_parts_inr||'','any')); }
+    if(a.industry==='metal'&&a.make_route!=='tube'){ if(!nd.thick) adv+=fld('r_th','Sheet thickness (mm)',num('r_th',a.sheet_thickness_mm),'Use 0 if it is not a sheet part.'); adv+=fld('r_bn','Number of bends',num('r_bn',a.bends,'1')); adv+=fld('r_hc','Number of holes',num('r_hc',a.hole_count,'1')); }
     if(a.industry==='plastic'&&!nd.thick){ adv+=fld('r_wl','Wall thickness (mm)',num('r_wl',a.wall_thickness_mm||2.5)); }
   } else {
     const e=a.electronics;
@@ -474,16 +484,18 @@ function renderReview(){
   $('reviewNotes').innerHTML=n;
   const ind=$('r_ind'); ind.onchange=()=>{ readReview(); renderReview(); };
   const fm=$('r_form'); if(fm) fm.onchange=()=>{ readReview(); renderReview(); };
+  const rr=$('r_route'); if(rr) rr.onchange=()=>{ readReview(); renderReview(); };
   const rm=$('r_mat'); if(rm) rm.onchange=()=>{ readReview(); S.analysis.grade_text=''; S.analysis.grade_source='unknown'; renderReview(); };
   const gs=$('r_gsel'); if(gs) gs.onchange=()=>{ const g=$('r_grade'); gs.classList.remove('bad'); if(gs.value==='__other'){ g.classList.remove('hide'); g.value=''; g.focus(); } else { g.classList.add('hide'); g.value=gs.value; g.classList.remove('bad'); } };
 }
-const FIELD_FOR={dims:['r_l','r_w','r_h','e_l','e_w'],thick:['r_th','r_wl'],grade:['r_grade','r_gsel']};
+const FIELD_FOR={dims:['r_l','r_w','r_h','e_l','e_w'],thick:['r_th','r_wl'],grade:['r_grade','r_gsel'],tube:['r_tod','r_twall']};
 function checkMissing(){
   const a=S.analysis, nd=needs(a), out=[];
   document.querySelectorAll('.f.bad').forEach(x=>x.classList.remove('bad'));
   if(nd.dims) out.push('sizes');
   if(nd.thick) out.push('thickness');
   if(nd.grade) out.push('material grade');
+  if(nd.tube) out.push('pipe size');
   Object.keys(nd).forEach(k=>{ if(nd[k]) FIELD_FOR[k].forEach(id=>{ const el=$(id); if(el&&!(parseFloat(el.value)>0)&&k!=='grade') el.classList.add('bad'); if(el&&k==='grade'&&id==='r_gsel'&&!(el.value&&el.value!=='__other')) el.classList.add('bad'); if(el&&k==='grade'&&id==='r_grade'&&!el.classList.contains('hide')&&!el.value.trim()) el.classList.add('bad'); }); });
   return out;
 }
@@ -491,6 +503,9 @@ function readReview(){
   const a=S.analysis, g=id=>$(id)&&$(id).value, n=id=>parseFloat(g(id));
   a.part_name=g('r_name')||a.part_name; a.industry=g('r_ind');
   if(a.industry!=='electronics'){
+    if($('r_route')){ a.make_route=g('r_route'); }
+    if($('r_tod')||$('r_tshape')){ a.tube=Object.assign({},a.tube,{shape:g('r_tshape')||'round',od_mm:n('r_tod')||0,wall_mm:n('r_twall')||0}); }
+    if($('r_tlen')){ a.tube=Object.assign({},a.tube,{length_m:n('r_tlen')||0,bends:Math.round(n('r_tbend')||0),other_parts_inr:n('r_toth')||0}); }
     if(g('r_mat')) a.material_key=g('r_mat');
     else a.material_key=(S.materials.find(m=>m[2]===(a.industry==='plastic'?'plastic':'metal'))||[a.material_key])[0];
     if($('r_grade')){ const gt=g('r_grade').trim(); a.grade_text=gt; if(gt){ if(!isU(a.grade_source)) a.grade_source='user'; } else a.grade_source='unknown'; }
