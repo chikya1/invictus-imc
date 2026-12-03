@@ -352,6 +352,13 @@
         if (maUsers?.length) loginId = maUsers[0].id;
       }
 
+      if (selectedType === 'manufacturer') {
+        try {
+          const tr = await fetch('/api/mfr-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier, password }) });
+          const td = await tr.json().catch(() => ({}));
+          if (td && td.token) sessionStorage.setItem('mfr_token', td.token); else sessionStorage.removeItem('mfr_token');
+        } catch (e) { sessionStorage.removeItem('mfr_token'); }
+      }
       currentUser = { id: loginId, company_name: u.company_name, mobile: u.poc_phone||identifier, email: u.poc_email, status: u.status, type: selectedType };
       accountType = selectedType;
       sessionStorage.setItem(sessionKey, JSON.stringify(currentUser));
@@ -391,8 +398,67 @@
     document.getElementById('main-content').innerHTML = html;
   }
 
+
+  /* ---------- Private orders for this manufacturer (secure, buyer name never shown) ---------- */
+  const pvEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function pvApi(method, body) {
+    const t = sessionStorage.getItem('mfr_token') || '';
+    const r = await fetch('/api/mfr-private-orders', { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: body ? JSON.stringify(body) : undefined });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(d.error || 'Request failed'); e.status = r.status; throw e; }
+    return d;
+  }
+  async function loadPrivateOrders() {
+    const box = document.getElementById('priv-orders'); if (!box) return;
+    if (!sessionStorage.getItem('mfr_token')) {
+      if (currentUser && currentUser.status && currentUser.status !== 'approved') return;
+      box.innerHTML = '<div style="font-size:12px;color:#777;margin-bottom:16px;">To see private orders meant for you, please sign out and log in again.</div>'; return;
+    }
+    try {
+      const d = await pvApi('GET');
+      if (!d.rows.length) { box.innerHTML = ''; return; }
+      window._pv = d.rows;
+      box.innerHTML = `<div style="margin-bottom:26px;"><div style="font-size:9px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:#C8860A;margin-bottom:6px;">Private orders for you</div>
+        <div style="font-size:12px;color:#666;margin-bottom:12px;line-height:1.6;">These orders are not on the public site. Please treat the drawings as confidential. The buyer is not named. Tell us your price and we take it forward.</div>` +
+        d.rows.map((o, k) => {
+          const mi = o.my_interest || {};
+          const meta = [o.industry, o.material, o.process].filter(Boolean).join(' | ');
+          const qty = [o.annual_quantity && ('Annual: ' + o.annual_quantity), o.monthly_quantity && ('Monthly: ' + o.monthly_quantity)].filter(Boolean).join('  ');
+          const dl = o.bid_deadline ? new Date(o.bid_deadline).toLocaleDateString('en-IN') : '';
+          return `<div style="background:#fff;border:1px solid rgba(200,134,10,.35);border-left:3px solid #C8860A;padding:16px 18px;margin-bottom:12px;">
+            <div style="font-family:'Cormorant Garamond',Georgia,serif;font-size:21px;">${pvEsc(o.part_name)} <span style="font-size:11px;color:#C8860A;font-family:monospace;">${pvEsc(o.order_code)}</span></div>
+            <div style="font-size:12px;color:#555;margin:4px 0;">${pvEsc(meta)}</div>
+            <div style="font-size:12px;color:#555;">${pvEsc(qty)}${dl ? '  |  Reply by ' + pvEsc(dl) : ''}</div>
+            ${o.details ? `<div style="font-size:12px;color:#444;margin-top:8px;white-space:pre-wrap;">${pvEsc(o.details)}</div>` : ''}
+            <div style="margin-top:8px;">${o.files.map(f => `<a href="#" onclick="pvFile('${pvEsc(o.id)}',${f.i});return false;" style="display:inline-block;font-size:12px;color:#C8860A;margin-right:14px;">${pvEsc(f.name)}</a>`).join('')}</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px;">
+              <input id="pv-price-${k}" placeholder="Your price per piece *" value="${pvEsc(mi.price || '')}" maxlength="60" style="padding:9px;border:1px solid #ddd;font-size:13px;" />
+              <input id="pv-qty-${k}" placeholder="Quantity you can supply" value="${pvEsc(mi.quantity || '')}" maxlength="60" style="padding:9px;border:1px solid #ddd;font-size:13px;" />
+              <input id="pv-lead-${k}" placeholder="Lead time (days)" value="${mi.lead_days != null ? Number(mi.lead_days) : ''}" inputmode="numeric" maxlength="4" style="padding:9px;border:1px solid #ddd;font-size:13px;" />
+            </div>
+            <textarea id="pv-notes-${k}" rows="2" placeholder="Notes (optional)" maxlength="1000" style="width:100%;margin-top:8px;padding:9px;border:1px solid #ddd;font-size:13px;">${pvEsc(mi.notes || '')}</textarea>
+            <button onclick="pvInterest(${k})" style="margin-top:8px;background:#C8860A;color:#0A0A0A;border:none;padding:10px 20px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600;cursor:pointer;">${o.my_interest ? 'Update my interest' : "I'm interested"}</button>
+            <span id="pv-msg-${k}" style="font-size:12px;margin-left:10px;"></span>
+          </div>`;
+        }).join('') + '</div>';
+    } catch (e) {
+      if (e.status === 401) box.innerHTML = '<div style="font-size:12px;color:#777;margin-bottom:16px;">Your session expired. Please sign out and log in again to see private orders.</div>';
+      else box.innerHTML = '';
+    }
+  }
+  async function pvFile(id, i) { try { const d = await pvApi('POST', { action: 'file_url', order_id: id, index: i }); window.open(d.url, '_blank', 'noopener'); } catch (e) { alert(e.message); } }
+  async function pvInterest(k) {
+    const o = window._pv[k], v = id => document.getElementById(id).value.trim(), m = document.getElementById('pv-msg-' + k);
+    m.style.color = '#555'; m.textContent = 'Saving...';
+    try {
+      await pvApi('POST', { action: 'interest', order_id: o.id, price: v('pv-price-' + k), quantity: v('pv-qty-' + k), lead_days: v('pv-lead-' + k), notes: v('pv-notes-' + k) });
+      m.style.color = '#2E7D32'; m.textContent = 'Saved. Thank you, we will be in touch.';
+    } catch (e) { m.style.color = '#C0504D'; m.textContent = e.message; }
+  }
+
   async function renderMfrDashboard() {
-    let html = '';
+    let html = '<div id="priv-orders"></div>';
+    setTimeout(loadPrivateOrders, 50);
 
     // Get manufacturer_accounts id by mobile — this is the UUID needed for bids
     let maId = null;
@@ -962,6 +1028,7 @@
   function logout() {
     currentUser = null; accountType = null; showLogin = false;
     sessionStorage.removeItem('mfr_user');
+    sessionStorage.removeItem('mfr_token');
     sessionStorage.removeItem('buyer_user');
     render();
   }
