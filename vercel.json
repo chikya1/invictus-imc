@@ -24,6 +24,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/manufacturing-flow", "destination": "/manufacturing-flow.html" },
     {
       "source": "/api/admin-analytics",
       "destination": "/api/admin?route=analytics"
