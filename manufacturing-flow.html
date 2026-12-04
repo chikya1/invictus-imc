@@ -5,246 +5,384 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex" />
   <link rel="icon" type="image/png" href="/INVICTUS_LOGO.png" />
-  <title>How a product is made, and where Invictus sits | Invictus IMC</title>
-  <meta name="description" content="Every finished product is a stack of small manufacturing businesses. Invictus runs one agent through all of them." />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <title>Invictus IMC | Investor overview</title>
+  <meta name="description" content="Invictus IMC: a full-stack, project-managed platform between buyers and manufacturers in India." />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { --ivory:#F7F6F3; --white:#FFF; --void:#0A0A0A; --ink:#1A1A1A; --mid:#555; --border:#E2E0DC; --gold:#C8860A; --gold-light:#E09B12; --metal:#4A5560; --plastic:#2E6B66; --serif:'Cormorant Garamond',Georgia,serif; --sans:'Montserrat',system-ui,sans-serif; }
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    :root { --ivory:#F7F6F3; --white:#FFF; --void:#0A0A0A; --ink:#1A1A1A; --mid:#555; --border:#E2E0DC; --gold:#C8860A; --gold-light:#E09B12; --metal:#4A5560; --plastic:#2E6B66; --line:rgba(120,120,120,.38); --gx:44px; --dot:-48px; --serif:'Cormorant Garamond',Georgia,serif; --sans:'Montserrat',system-ui,sans-serif; }
     html { scroll-behavior:smooth; }
     body { font-family:var(--sans); background:var(--ivory); color:var(--ink); line-height:1.65; }
-    a:focus-visible, button:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
-    .topbar { background:var(--void); padding:0 24px; height:52px; display:flex; align-items:center; justify-content:space-between; position:relative; z-index:5; }
+    a:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    h1, h2, h3 { font-family:var(--serif); font-weight:400; line-height:1.1; }
+    h2 { font-size:clamp(30px,4.2vw,46px); }
+    p, li { font-size:14px; font-weight:300; }
+    .topbar { background:var(--void); padding:0 24px; height:52px; display:flex; align-items:center; justify-content:space-between; }
     .topbar a.logo { font-family:var(--serif); font-size:16px; font-weight:600; letter-spacing:2.5px; color:#F5F2EC; text-transform:uppercase; text-decoration:none; }
     .topbar a.back { font-size:11px; color:rgba(255,255,255,.55); text-decoration:none; border:1px solid rgba(255,255,255,.15); padding:5px 12px; }
 
-    /* the gold thread: the agent, filling as the page is read */
-    #thread { position:fixed; left:18px; top:52px; bottom:0; width:2px; background:rgba(26,26,26,.1); z-index:4; }
-    #thread::after { content:""; position:absolute; left:0; top:0; width:100%; height:calc(var(--t,0) * 100%); background:var(--gold); }
-    .page { padding-left:48px; }
-    .w { max-width:1040px; margin:0 auto; padding:0 24px; }
+    /* cover */
+    .cover { background:var(--void); color:#F5F2EC; padding:80px 24px 90px 24px; }
+    .cover .in { max-width:1040px; margin:0 auto; display:flex; gap:56px; align-items:center; }
+    .cover img { width:170px; height:170px; object-fit:contain; flex:none; }
+    .cover h1 { font-size:clamp(44px,8vw,84px); }
+    .cover .sub { font-family:var(--serif); font-size:clamp(22px,3vw,30px); color:var(--gold-light); margin:8px 0 14px; }
+    .cover p { color:rgba(255,255,255,.6); max-width:480px; }
+    .cover .who { margin-top:26px; font-weight:500; color:#F5F2EC; font-size:13px; }
+    .cover .who span { display:block; font-weight:300; color:rgba(255,255,255,.5); }
 
-    h1, h2, h3 { font-family:var(--serif); font-weight:400; line-height:1.1; }
-    h1 { font-size:clamp(40px,7vw,76px); color:#F5F2EC; }
-    h2 { font-size:clamp(30px,4.4vw,48px); margin-bottom:14px; }
-    .lead { font-size:15px; font-weight:300; color:var(--mid); max-width:560px; }
+    /* the spine: one line, joined to everything */
+    .page { position:relative; padding-left:72px; }
+    .spine { position:absolute; left:28px; top:0; bottom:0; width:2px; background:var(--line); z-index:3; }
+    .spine b { position:absolute; left:0; top:0; width:100%; height:0; background:var(--gold); }
+    .w { max-width:1040px; padding:0 24px 0 0; }
+    section.s { padding:84px 0 20px; }
+    .head { position:relative; margin-bottom:30px; }
+    .head p { max-width:560px; margin-top:10px; color:var(--mid); }
+    .head::before { content:""; position:absolute; left:calc(var(--gx) * -1); top:19px; width:var(--gx); height:2px; background:var(--c,var(--line)); }
+    .head::after { content:""; position:absolute; left:calc(var(--dot) - 2px); top:13px; width:14px; height:14px; border-radius:50%; background:var(--c,var(--line)); }
 
-    .hero { background:var(--void); color:#F5F2EC; padding:72px 0 0; border-bottom:1px solid rgba(200,134,10,.25); }
-    .hero .lead { color:rgba(255,255,255,.55); margin-top:18px; }
-    .itemx { margin:56px auto 0; width:min(520px,86%); border:1px solid var(--gold); padding:38px 24px 34px; text-align:center; position:relative; background:rgba(200,134,10,.06); }
-    .itemx b { display:block; font-family:var(--serif); font-weight:400; font-size:clamp(46px,8vw,84px); line-height:1; color:#F5F2EC; }
-    .itemx span { display:block; margin-top:10px; font-size:12px; font-weight:300; color:rgba(255,255,255,.55); }
-    .stem { width:2px; height:90px; margin:0 auto; background:linear-gradient(var(--gold),transparent); }
+    .n { position:relative; background:var(--white); border:1px solid var(--border); border-left:3px solid var(--ink); padding:16px 18px; font-size:13px; font-weight:500; }
+    .n small { display:block; font-weight:300; font-size:11.5px; color:var(--mid); line-height:1.5; margin-top:2px; }
+    .n.metal { border-left-color:var(--metal); } .n.plastic { border-left-color:var(--plastic); } .n.gold { border-left-color:var(--gold); }
+    .n.big { font-family:var(--serif); font-size:22px; font-weight:500; padding:20px 18px; }
+    .n h3 { font-size:24px; margin-bottom:8px; }
+    .n ul { margin:6px 0 0 18px; color:var(--mid); line-height:1.65; }
+    .n p { color:var(--mid); }
+    .n.dark { background:var(--void); color:#F5F2EC; border-color:var(--gold); }
+    .n.dark p, .n.dark ul, .n.dark small { color:rgba(255,255,255,.65); }
 
-    .tier { padding:90px 0 40px; position:relative; }
-    .tier-head { margin-bottom:34px; }
-    .tier-head p { font-size:14px; font-weight:300; color:var(--mid); max-width:560px; }
-    .join { position:relative; height:70px; }
-    .join::before { content:""; position:absolute; left:50%; top:0; width:2px; height:calc(var(--p,0) * 100%); background:var(--gold); }
-    .join i { position:absolute; left:calc(50% - (var(--p,0) * 37.5%)); width:calc(var(--p,0) * 75%); bottom:0; height:2px; background:var(--gold); }
-    .row { display:grid; gap:14px; }
-    .r4 { grid-template-columns:repeat(4,1fr); }
-    .col { display:flex; flex-direction:column; gap:10px; }
-    .box { background:var(--white); border:1px solid var(--border); border-left:3px solid var(--ink); padding:14px 16px; font-size:13px; font-weight:500; transform:translateY(calc((1 - var(--p,1)) * (50px + var(--i,0) * 22px))); opacity:calc(.15 + var(--p,1) * .85); }
-    .box small { display:block; font-weight:300; font-size:11px; color:var(--mid); margin-top:2px; line-height:1.5; }
-    .box.big { font-family:var(--serif); font-size:22px; font-weight:500; padding:20px 18px; }
-    .box.metal { border-left-color:var(--metal); }
-    .box.plastic { border-left-color:var(--plastic); }
-    .colhead { font-family:var(--serif); font-size:20px; margin-bottom:2px; }
+    /* connections from the spine: a stack hangs boxes straight off it */
+    .stack { display:flex; flex-direction:column; gap:14px; }
+    .stack > .n::before, .bus-flat > .n::before { content:""; position:absolute; left:calc(var(--gx) * -1 - 3px); top:25px; width:var(--gx); height:2px; background:var(--c,var(--line)); }
+    .stack > .n::after, .bus-flat > .n::after { content:""; position:absolute; left:calc(var(--dot) - 3px); top:21px; width:10px; height:10px; border-radius:50%; background:var(--c,var(--line)); }
+    /* a bus runs off the spine and drops into each box of a row */
+    .bus { position:relative; display:grid; gap:14px; padding-top:28px; }
+    .bus::before { content:""; position:absolute; left:calc(var(--gx) * -1); top:0; width:var(--gx); height:2px; background:var(--c,var(--line)); }
+    .bus::after { content:""; position:absolute; left:calc(var(--dot) - 1px); top:-4px; width:10px; height:10px; border-radius:50%; background:var(--c,var(--line)); }
+    .bus > .n::before { content:""; position:absolute; left:26px; top:-28px; width:2px; height:28px; background:var(--c,var(--line)); }
+    .bus > .n::after { content:""; position:absolute; left:-15px; top:-28px; width:calc(26px + 15px + 2px); height:2px; background:var(--c,var(--line)); }
+    .c2 { grid-template-columns:repeat(2,1fr); } .c3 { grid-template-columns:repeat(3,1fr); } .c4 { grid-template-columns:repeat(4,1fr); }
+    .tree { position:relative; display:flex; flex-direction:column; gap:10px; border-left:2px solid var(--c,var(--line)); padding-left:16px; margin-top:0; }
+    .leaf { position:relative; }
+    .leaf::before { content:""; position:absolute; left:-18px; top:20px; width:16px; height:2px; background:var(--c,var(--line)); }
+    .lit { --c:var(--gold); }
+    .tree.lit { border-left-color:var(--gold); }
+    .colhead { font-family:var(--serif); font-size:20px; margin:0 0 10px; }
+    .note { margin-top:18px; font-size:12px; color:var(--mid); max-width:620px; }
 
-    .lanes { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
-    .lane h3 { font-size:28px; margin-bottom:4px; }
-    .lane > p { font-size:12px; color:var(--mid); font-weight:300; margin-bottom:16px; }
-    .lane .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .lane.metal h3 { color:var(--metal); }
-    .lane.plastic h3 { color:var(--plastic); }
-    .key { margin-top:26px; font-size:12px; color:var(--mid); font-weight:300; display:flex; gap:22px; flex-wrap:wrap; }
-    .key span::before { content:""; display:inline-block; width:10px; height:10px; margin-right:7px; vertical-align:-1px; background:var(--c); }
+    .rise { transform:translateY(calc((1 - var(--p,1)) * (46px + var(--i,0) * 20px))); opacity:calc(.2 + var(--p,1) * .8); }
 
-    .biz { background:var(--void); color:#F5F2EC; padding:100px 0; margin-top:80px; }
-    .biz h2 { color:#F5F2EC; }
-    .biz .lead { color:rgba(255,255,255,.55); }
-    .bizgrid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:44px; }
-    .b { border:1px solid rgba(255,255,255,.18); padding:18px 16px; font-size:12px; font-weight:300; color:rgba(255,255,255,.6); transform:translateY(calc((1 - var(--p,1)) * (40px + var(--i,0) * 14px))); opacity:calc(.2 + var(--p,1) * .8); }
-    .b strong { display:block; font-family:var(--serif); font-weight:500; font-size:20px; color:#F5F2EC; margin-bottom:4px; }
-    .layer { margin-top:44px; border:1px solid var(--gold); background:rgba(200,134,10,.08); padding:26px 24px; display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center; transform:scaleX(calc(.6 + var(--p,1) * .4)); opacity:calc(.2 + var(--p,1) * .8); }
-    .layer b { font-family:var(--serif); font-weight:500; font-size:30px; color:var(--gold-light); }
-    .layer span { font-size:13px; font-weight:300; color:rgba(255,255,255,.75); }
+    .big-num { font-family:var(--serif); font-size:clamp(44px,7vw,76px); line-height:1; font-weight:500; }
+    .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+    .tbl th, .tbl td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-weight:300; vertical-align:top; }
+    .tbl th { font-weight:600; font-size:12px; }
+    .tbl td:first-child { font-weight:500; }
+    .tblwrap { overflow-x:auto; }
+    .seq { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 12px; }
+    .seq span { font-size:11px; border:1px solid var(--border); padding:6px 10px; background:var(--ivory); font-weight:500; }
 
-    .agent { padding:110px 0 70px; }
-    .pair { display:grid; grid-template-columns:1fr auto 1fr; gap:22px; align-items:stretch; margin-top:40px; }
-    .half { background:var(--white); border:1px solid var(--border); border-top:3px solid var(--gold); padding:28px 26px; transform:translateY(calc((1 - var(--p,1)) * 60px)); opacity:calc(.15 + var(--p,1) * .85); }
-    .half h3 { font-size:28px; margin-bottom:10px; }
-    .half p { font-size:13px; font-weight:300; color:var(--mid); }
-    .half ul { margin:12px 0 0 18px; font-size:13px; font-weight:300; color:var(--mid); }
-    .plus { align-self:center; font-family:var(--serif); font-size:54px; color:var(--gold); line-height:1; }
-    .close { text-align:center; padding:60px 0 110px; }
-    .close p.big { font-family:var(--serif); font-size:clamp(30px,5vw,56px); line-height:1.15; max-width:760px; margin:0 auto 26px; }
-    .btn { display:inline-block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--void); background:var(--gold); padding:15px 26px; text-decoration:none; }
+    /* dark band: Item X businesses */
+    .dark-band { background:var(--void); color:#F5F2EC; margin-left:-72px; padding-left:72px; margin-top:70px; }
+    .dark-band .head p { color:rgba(255,255,255,.6); }
+    .dark-band .n { background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.18); color:#F5F2EC; border-left-color:var(--gold); }
+    .dark-band .n small, .dark-band .n p { color:rgba(255,255,255,.6); }
+    .dark-band .n.layer { border-color:var(--gold); background:rgba(200,134,10,.1); }
+
+    .close { padding:80px 0 110px; }
+    .close .big { font-family:var(--serif); font-size:clamp(34px,5.4vw,60px); line-height:1.12; max-width:760px; margin-bottom:26px; }
+    .btn { display:inline-block; font-size:12px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:var(--void); background:var(--gold); padding:14px 24px; text-decoration:none; margin-right:10px; }
     .btn:hover { background:var(--gold-light); }
     .foot { background:var(--void); color:rgba(255,255,255,.4); text-align:center; font-size:11px; padding:22px; }
     .foot a { color:rgba(255,255,255,.55); margin-right:14px; text-decoration:none; }
 
     @media (max-width:860px) {
-      #thread { left:8px; } .page { padding-left:26px; }
-      .r4, .lanes, .bizgrid { grid-template-columns:1fr 1fr; }
-      .join i { display:none; }
-      .pair { grid-template-columns:1fr; } .plus { text-align:center; }
-      .layer { grid-template-columns:1fr; }
+      :root { --gx:24px; --dot:-28px; }
+      .page { padding-left:34px; } .spine { left:10px; } .dark-band { margin-left:-34px; padding-left:34px; }
+      .cover .in { flex-direction:column; align-items:flex-start; gap:24px; } .cover img { width:110px; height:110px; }
+      .c2, .c3, .c4 { grid-template-columns:1fr; }
+      .bus { padding-top:0; display:flex; flex-direction:column; }
+      .bus::before, .bus::after { display:none; }
+      .bus > .n::before { left:calc(var(--gx) * -1 - 3px); top:25px; width:var(--gx); height:2px; }
+      .bus > .n::after { left:calc(var(--dot) - 3px); top:21px; width:10px; height:10px; border-radius:50%; }
     }
-    @media (max-width:560px) { .r4, .lanes, .bizgrid, .lane .grid { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
   </style>
 </head>
 <body>
 <div class="topbar"><a class="logo" href="/">Invictus</a><a class="back" href="/">Back to site</a></div>
-<div id="thread" aria-hidden="true"></div>
 
-<div class="page">
-  <header class="hero">
-    <div class="w">
-      <h1>Every product is a stack of small businesses.</h1>
-      <p class="lead">Scroll down to take Item X apart. Start with the finished product and go back to the raw material. Then see who does the work and where Invictus sits.</p>
-      <div class="itemx"><b>Item X</b><span>The finished product the customer receives</span></div>
-      <div class="stem"></div>
+<header class="cover">
+  <div class="in">
+    <img src="/INVICTUS_LOGO.png" alt="Invictus IMC logo" />
+    <div>
+      <h1>Invictus IMC</h1>
+      <div class="sub">India Manufacturing Company</div>
+      <p>A full-stack, project-managed platform between buyers and manufacturers.</p>
+      <div class="who">Tejas Patil, Founder<span>www.invictusimc.com</span></div>
     </div>
-  </header>
+  </div>
+</header>
 
-  <section class="tier" aria-labelledby="t3">
-    <div class="w">
-      <div class="tier-head"><h2 id="t3">Tertiary: the modules that make Item X</h2><p>Item X is not made in one place. Four finished modules come together at the end.</p></div>
-      <div data-p>
-        <div class="join"><i></i></div>
-        <div class="row r4">
-          <div class="box big" style="--i:0">Frame module<small>Welded and machined structure</small></div>
-          <div class="box big" style="--i:1">Enclosure module<small>Outer body and covers</small></div>
-          <div class="box big" style="--i:2">Control module<small>Electronics in a housing</small></div>
-          <div class="box big" style="--i:3">Final assembly and test<small>Everything fitted and checked</small></div>
-        </div>
-      </div>
-    </div>
-  </section>
+<main class="page" id="page">
+  <div class="spine" aria-hidden="true"><b id="fill"></b></div>
 
-  <section class="tier" aria-labelledby="t2">
-    <div class="w">
-      <div class="tier-head"><h2 id="t2">Secondary: the parts inside each module</h2><p>Each module is itself built from three or four parts, made and joined by different shops.</p></div>
-      <div data-p>
-        <div class="join"><i></i></div>
-        <div class="row r4">
-          <div class="col"><div class="box metal" style="--i:0">Welded sub-frame</div><div class="box metal" style="--i:1">Machined mounts</div><div class="box metal" style="--i:2">Bent brackets</div></div>
-          <div class="col"><div class="box plastic" style="--i:1">Moulded panels</div><div class="box metal" style="--i:2">Sheet metal covers</div><div class="box plastic" style="--i:3">Blow moulded duct</div></div>
-          <div class="col"><div class="box" style="--i:2">Circuit board assembly</div><div class="box plastic" style="--i:3">Moulded housing</div><div class="box" style="--i:4">Wiring harness</div></div>
-          <div class="col"><div class="box metal" style="--i:3">Fasteners and fittings</div><div class="box" style="--i:4">Paint and coating</div><div class="box" style="--i:5">Packaging</div></div>
-        </div>
-      </div>
+  <section class="s"><div class="w">
+    <div class="head"><h2>India imports what it could make at home</h2><p>Each of these categories can become a healthy manufacturing business. The list goes well beyond these five.</p></div>
+    <div class="stack">
+      <div class="n gold"><div class="big-num">₹8,545 Cr</div><small>about $965 Mn of imports across just these five categories</small></div>
+      <div class="n"><div class="tblwrap"><table class="tbl">
+        <tr><th>Category</th><th>Products</th><th>₹ Cr</th><th>$ Mn</th></tr>
+        <tr><td>Office and school supplies</td><td>Pins, clips, pens, foam instruments</td><td>163</td><td>18</td></tr>
+        <tr><td>Toys</td><td>Cycles, scooters, wheeled toys, dolls, electronic toys</td><td>415</td><td>47</td></tr>
+        <tr><td>Household and kitchen</td><td>Cutlery, linens, towels, ceramic kitchenware, wooden furniture</td><td>948</td><td>107</td></tr>
+        <tr><td>Automotive</td><td>Auto parts, lamps, forged and stamped parts</td><td>1,081</td><td>123</td></tr>
+        <tr><td>Air conditioning</td><td>Compressors, AC machinery, evaporators, coolers</td><td>5,938</td><td>670</td></tr>
+      </table></div></div>
     </div>
-  </section>
+  </div></section>
 
-  <section class="tier" aria-labelledby="t1">
-    <div class="w">
-      <div class="tier-head"><h2 id="t1">Primary: the processes that work on raw material</h2><p>At the bottom, raw material goes through one process at a time. Metal and plastic run side by side.</p></div>
-      <div data-p>
-        <div class="join"><i></i></div>
-        <div class="lanes">
-          <div class="lane metal">
-            <h3>Metal</h3><p>Steel, aluminium, copper and their alloys</p>
-            <div class="grid">
-              <div class="box metal" style="--i:0">Raw material<small>Bar, sheet, pipe, billets</small></div>
-              <div class="box metal" style="--i:1">Casting<small>Sand, die and investment</small></div>
-              <div class="box metal" style="--i:2">Forging</div>
-              <div class="box metal" style="--i:3">Turning and milling<small>CNC and conventional</small></div>
-              <div class="box metal" style="--i:4">Sheet cutting and bending</div>
-              <div class="box metal" style="--i:5">Welding</div>
-              <div class="box metal" style="--i:6">Heat treatment</div>
-              <div class="box metal" style="--i:7">Surface finishing</div>
-            </div>
-          </div>
-          <div class="lane plastic">
-            <h3>Plastic</h3><p>Polymers moulded into shape</p>
-            <div class="grid">
-              <div class="box plastic" style="--i:0">Raw material<small>Granules and masterbatch</small></div>
-              <div class="box plastic" style="--i:1">Die and mould making<small>The tool comes first</small></div>
-              <div class="box plastic" style="--i:2">Injection moulding</div>
-              <div class="box plastic" style="--i:3">Blow moulding</div>
-              <div class="box plastic" style="--i:4">Extrusion</div>
-              <div class="box plastic" style="--i:5">Trimming and finishing</div>
-            </div>
-          </div>
-        </div>
-        <div class="key"><span style="--c:var(--metal)">Metal process</span><span style="--c:var(--plastic)">Plastic process</span><span style="--c:var(--ink)">Other or mixed</span></div>
-      </div>
+  <section class="s"><div class="w">
+    <div class="head"><h2>If it can be made in India, why is it imported?</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>Why buyers prefer importing</h3><ul><li>Import sourcing is easier</li><li>Domestic manufacturers lack visibility and buyers lack trust in them</li><li>No project-management hassle</li><li>Overseas suppliers absorb the development cost</li></ul></div>
+      <div class="n"><h3>What holds manufacturers back</h3><ul><li>Limited market access</li><li>High development costs</li><li>New opportunities are scarce and competition is fierce</li></ul></div>
     </div>
-  </section>
+  </div></section>
 
-  <section class="biz" aria-labelledby="bz">
-    <div class="w">
-      <h2 id="bz">Every box is a separate business.</h2>
-      <p class="lead">A foundry, a CNC shop, a fabricator and a mould maker each have their own plant, their own owner and their own order book. Nobody coordinates them. Today the customer has to.</p>
-      <div data-p>
-        <div class="bizgrid">
-          <div class="b" style="--i:0"><strong>Foundry</strong>Primary. Pours castings.</div>
-          <div class="b" style="--i:1"><strong>CNC shop</strong>Primary. Turns and mills.</div>
-          <div class="b" style="--i:2"><strong>Sheet metal shop</strong>Primary. Cuts and bends.</div>
-          <div class="b" style="--i:3"><strong>Mould maker</strong>Primary. Builds the die.</div>
-          <div class="b" style="--i:4"><strong>Moulder</strong>Primary. Injection and blow.</div>
-          <div class="b" style="--i:5"><strong>Fabricator</strong>Secondary. Welds sub-frames.</div>
-          <div class="b" style="--i:6"><strong>Electronics assembler</strong>Secondary. Boards and harness.</div>
-          <div class="b" style="--i:7"><strong>Assembly house</strong>Tertiary. Builds and tests modules.</div>
-        </div>
-        <div class="layer"><b>Invictus IMC</b><span>The project management layer across the whole spectrum. Invictus talks to each business, places the work, tracks it and takes ownership of the finished product.</span></div>
-      </div>
+  <section class="s" id="anatomy"><div class="w">
+    <div class="head"><h2>Take any product apart</h2><p>We call it Item X. Read it from the top: the finished product, the modules it is built from, the parts inside each module and the processes that work on raw material.</p></div>
+    <div class="stack">
+      <div class="n big gold" style="background:var(--void);color:#F5F2EC;border-color:var(--gold)">Item X<small style="color:rgba(255,255,255,.6);font-family:var(--sans)">The finished product the customer receives</small></div>
     </div>
-  </section>
 
-  <section class="agent" aria-labelledby="ag">
-    <div class="w">
-      <h2 id="ag">One agent runs through all of it.</h2>
-      <p class="lead">The agent follows Item X through every process and every business, from raw material to delivery. It is two things working together.</p>
-      <div class="pair" data-p>
-        <div class="half">
-          <h3>An account manager</h3>
-          <p>One person in charge of the entire product. The customer talks to this person and nobody else.</p>
-          <ul><li>Owns schedule, quality and cost</li><li>Settles problems between businesses</li><li>Answers for the final product</li></ul>
-        </div>
-        <div class="plus" aria-hidden="true">+</div>
-        <div class="half">
-          <h3>Software at each business</h3>
-          <p>A product installed at every shop that takes in their data, so the account manager sees the real state of the work.</p>
-          <ul><li>Job progress and machine time</li><li>Quality readings and rejects</li><li>Dispatch and delivery dates</li></ul>
-        </div>
-      </div>
+    <div class="head" style="margin-top:64px"><h3 style="font-size:30px">Tertiary: four modules combine into Item X</h3></div>
+    <div class="bus c4">
+      <div class="n big">Frame module<small style="font-family:var(--sans)">Welded and machined structure</small></div>
+      <div class="n big">Enclosure module<small style="font-family:var(--sans)">Outer body and covers</small></div>
+      <div class="n big">Control module<small style="font-family:var(--sans)">Electronics in a housing</small></div>
+      <div class="n big">Final assembly and test<small style="font-family:var(--sans)">Everything fitted and checked</small></div>
     </div>
-  </section>
 
-  <section class="close">
-    <div class="w">
-      <p class="big">This is the combination that we are building.</p>
-      <a class="btn" href="/contact">Talk to us</a>
+    <div class="head" style="margin-top:64px"><h3 style="font-size:30px">Secondary: the parts that combine into each module</h3></div>
+    <div class="bus c4">
+      <div class="n" style="background:transparent"><div class="colhead">Frame module</div><div class="tree">
+        <div class="n leaf metal">Welded sub-frame</div><div class="n leaf metal">Machined mounts</div><div class="n leaf metal">Bent brackets</div></div></div>
+      <div class="n" style="background:transparent"><div class="colhead">Enclosure module</div><div class="tree">
+        <div class="n leaf plastic">Moulded panels</div><div class="n leaf metal">Sheet metal covers</div><div class="n leaf plastic">Blow moulded duct</div></div></div>
+      <div class="n" style="background:transparent"><div class="colhead">Control module</div><div class="tree">
+        <div class="n leaf">Circuit board assembly</div><div class="n leaf plastic">Moulded housing</div><div class="n leaf">Wiring harness</div></div></div>
+      <div class="n" style="background:transparent"><div class="colhead">Final assembly</div><div class="tree">
+        <div class="n leaf metal">Fasteners and fittings</div><div class="n leaf">Paint and coating</div><div class="n leaf">Packaging</div></div></div>
     </div>
-  </section>
-  <div class="foot"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a> &copy; 2026 Invictus IMC</div>
-</div>
+
+    <div class="head" style="margin-top:64px"><h3 style="font-size:30px">Primary: the processes that work on raw material</h3><p>Metal and plastic run in parallel. Each process is a separate shop floor.</p></div>
+    <div class="bus c2">
+      <div class="n metal" style="background:transparent"><div class="colhead" style="color:var(--metal)">Metal manufacturing</div><div class="tree">
+        <div class="n leaf metal">Raw material<small>Bar, sheet, pipe and billets</small></div>
+        <div class="n leaf metal">Casting<small>Sand, die and investment</small></div>
+        <div class="n leaf metal">Forging</div>
+        <div class="n leaf metal">Turning and milling<small>CNC and conventional</small></div>
+        <div class="n leaf metal">Sheet cutting and bending</div>
+        <div class="n leaf metal">Welding</div>
+        <div class="n leaf metal">Heat treatment</div>
+        <div class="n leaf metal">Surface finishing</div></div></div>
+      <div class="n plastic" style="background:transparent"><div class="colhead" style="color:var(--plastic)">Plastic manufacturing</div><div class="tree">
+        <div class="n leaf plastic">Raw material<small>Granules and masterbatch</small></div>
+        <div class="n leaf plastic">Die and mould making<small>The tool comes first</small></div>
+        <div class="n leaf plastic">Injection moulding</div>
+        <div class="n leaf plastic">Blow moulding</div>
+        <div class="n leaf plastic">Extrusion</div>
+        <div class="n leaf plastic">Trimming and finishing</div></div></div>
+    </div>
+  </div></section>
+
+  <div class="dark-band">
+  <section class="s" style="padding-top:90px"><div class="w">
+    <div class="head"><h2 style="color:#F5F2EC">Every box is a separate business</h2><p>A foundry, a CNC shop, a fabricator and a mould maker each have their own plant, owner and order book. Nobody coordinates them. Today the buyer has to.</p></div>
+    <div class="bus c4">
+      <div class="n">Foundry<small>Primary. Pours castings.</small></div>
+      <div class="n">CNC shop<small>Primary. Turns and mills.</small></div>
+      <div class="n">Sheet metal shop<small>Primary. Cuts and bends.</small></div>
+      <div class="n">Mould maker<small>Primary. Builds the die.</small></div>
+    </div>
+    <div class="bus c4" style="margin-top:14px">
+      <div class="n">Moulder<small>Primary. Injection and blow moulding.</small></div>
+      <div class="n">Fabricator<small>Secondary. Welds sub-frames.</small></div>
+      <div class="n">Electronics assembler<small>Secondary. Boards and harness.</small></div>
+      <div class="n">Assembly house<small>Tertiary. Builds and tests modules.</small></div>
+    </div>
+  </div></section>
+
+  <section class="s" style="padding-top:60px"><div class="w">
+    <div class="head"><h2 style="color:#F5F2EC">Invictus IMC covers the whole spectrum</h2></div>
+    <div class="stack">
+      <div class="n layer"><h3 style="color:var(--gold-light)">The project management layer</h3><p>Invictus talks to every business, places the work, tracks it and takes ownership of the finished product. The gold line on this page is that layer: it touches every box.</p></div>
+    </div>
+  </div></section>
+
+  <section class="s" style="padding-bottom:90px"><div class="w">
+    <div class="head"><h2 style="color:#F5F2EC">One agent runs through all of it</h2><p>The agent follows Item X through every process and every business, from raw material to delivery. It is two things working together.</p></div>
+    <div class="bus c2">
+      <div class="n"><h3>An account manager</h3><p>One person in charge of the entire product. The buyer talks to this person and nobody else.</p><ul><li>Owns schedule, quality and cost</li><li>Settles problems between businesses</li><li>Answers for the final product</li></ul></div>
+      <div class="n"><h3>Software at each business</h3><p>A product installed at every shop that takes in their data, so the account manager sees the real state of the work.</p><ul><li>Job progress and machine time</li><li>Quality readings and rejects</li><li>Dispatch and delivery dates</li></ul></div>
+    </div>
+    <div class="stack" style="margin-top:22px">
+      <div class="n layer"><h3 style="color:var(--gold-light)">This is the combination that we are building.</h3></div>
+    </div>
+  </div></section>
+  </div>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Someone has to bring buyers and manufacturers together</h2></div>
+    <div class="bus c3">
+      <div class="n big">Establish<small style="font-family:var(--sans)">trust and reliability</small></div>
+      <div class="n big">Distribute<small style="font-family:var(--sans)">risk</small></div>
+      <div class="n big">Create<small style="font-family:var(--sans)">opportunity</small></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>A full-stack, project-managed platform</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>For buyers</h3><ul><li>Single-window sourcing</li><li>Full-stack project management</li><li>Assured pricing and quality</li></ul></div>
+      <div class="n"><h3>For manufacturers</h3><ul><li>Consistent manufacturing orders</li><li>Engineering and logistics assistance</li><li>Timely payouts</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Phase 1 is live: buyers post orders and manufacturers bid</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>Buyer</h3><div class="seq"><span>1 Submit order</span><span>2 Open for bids</span><span>3 Buyer selects</span><span>4 IMC handshake</span></div><p>The buyer posts an order. Invictus IMC opens it for bidding. The buyer reviews bids and selects a manufacturer. Then we facilitate a formal handshake and the order begins.</p></div>
+      <div class="n"><h3>Manufacturer</h3><div class="seq"><span>1 Bid submitted</span><span>2 Bid reviewed</span><span>3 Selected or rejected</span><span>4 Order begins</span></div><p>Manufacturers pay a small one-time fee per product to bid. It filters for serious participants. Today our role ends at the handshake.</p></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>With funding, we own the full cycle from bidding to delivery</h2><p>Today we serve the buyer only until the bid. Funding lets us stay through delivery.</p></div>
+    <div class="bus c3">
+      <div class="n"><h3>Today</h3><ul><li>Buyer posts an order</li><li>Manufacturers bid</li><li>Buyer picks and we hand over</li><li>The buying cycle breaks after the bid</li></ul></div>
+      <div class="n gold"><h3>With funding</h3><ul><li>We develop the mould and prototype</li><li>We run the project and QC</li><li>We deliver the order ourselves</li><li>One accountable party for the buyer</li></ul></div>
+      <div class="n"><h3>Payback</h3><ul><li>Development cost is our bet</li><li>Recovered from margin once the order is won</li><li>Repeat orders carry no new development cost</li><li>Buyers stay, so the bet compounds</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>We fund product development</h2><p>In India, manufacturers do not absorb development cost. We do.</p></div>
+    <div class="bus c2">
+      <div class="n"><h3>Sourcing from outside (importing)</h3><ul><li>When manufacturers bear mould and development cost, buyers can lose design IP</li><li>Copies and lookalike launches happen</li><li>Legal fights there need money and local knowledge</li><li>Visits are hard: travel, visas and geopolitical tension</li></ul></div>
+      <div class="n gold"><h3>Sourcing with Invictus</h3><ul><li>We never own your IP</li><li>We are in India and you can visit anytime</li><li>We help you meet the manufacturer directly</li><li>We fund early development to build trust, then move to a repeat model</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>We are not playing a price game</h2><p>We do not try to beat imports on price. We localise your manufacturing.</p></div>
+    <div class="bus c4">
+      <div class="n"><h3>Lower MOQs</h3><p>Smaller orders, more often, so less cash is locked in stock.</p></div>
+      <div class="n"><h3>Shorter cycles</h3><p>Local production means faster lead times.</p></div>
+      <div class="n"><h3>Supply-chain safety</h3><p>Protection from geopolitical shocks and rupee swings.</p></div>
+      <div class="n gold"><h3>We take the first bet</h3><p>We fund development so buyers do not have to.</p></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>What localising does to the cost of a ₹100 import</h2><p>Projected figures for a product with a ₹100 landed import cost. Price is a by-product, not our pitch.</p></div>
+    <div class="stack">
+      <div class="n"><div class="tblwrap"><table class="tbl">
+        <tr><th>Cost per unit</th><th>Import</th><th>Invictus IMC</th></tr>
+        <tr><td>Manufacturing cost</td><td>₹40 to 50</td><td>₹45 to 60</td></tr>
+        <tr><td>Manufacturer margin</td><td>₹10 to 20</td><td>₹10 to 20</td></tr>
+        <tr><td>Freight and insurance</td><td>₹15 to 20</td><td>₹5</td></tr>
+        <tr><td>Import duty (taxes for Invictus IMC)</td><td>₹10 to 15</td><td>₹5</td></tr>
+        <tr><td>Local costs</td><td>₹10 to 15</td><td>₹5</td></tr>
+        <tr><td><b>Landed cost</b></td><td><b>₹100</b></td><td><b>₹85</b></td></tr>
+      </table></div></div>
+      <div class="n gold"><div class="big-num">₹10 to 15</div><small>room per unit to fund development. Also gained: lower MOQs through higher order frequency, shorter lead times and no currency or geopolitical supply risk.</small></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>How Invictus IMC earns</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>Phase 1 (live): bidding</h3><ul><li>Manufacturers pay a one-time fee per product to bid</li><li>Buyer selects and contracts directly after the handshake</li><li>Builds supply and buyer data</li></ul></div>
+      <div class="n gold"><h3>Phase 2 (with funding): full cycle</h3><ul><li>We buy at the manufacturer price and sell to the buyer with healthy margins</li><li>Manufacturer identity is protected</li><li>Ancillary services such as finance, supply chain support and engineering technical support, built with scale</li></ul><p style="margin-top:8px">Development cost is recovered from margin over the first orders of each product.</p></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>A ₹1,000 Cr GMV business by 2030</h2><p>We start with the simple parts, components and household goods that SME buyers import, then widen category by category.</p></div>
+    <div class="bus c3">
+      <div class="n"><div class="big-num">₹8,545 Cr</div><small>imports in the five starting categories</small></div>
+      <div class="n"><div class="big-num">$300B+</div><small>value-added goods imported into India each year</small></div>
+      <div class="n gold"><div class="big-num">₹1,000 Cr</div><small>our GMV goal by 2030</small></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Five categories where India has the raw material, machines and know-how</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>Target categories</h3><ul><li>Toys</li><li>Household and kitchen</li><li>Automotive</li><li>Metal components</li><li>Electronics</li></ul></div>
+      <div class="n"><h3>Buyer lead generation</h3><ul><li>Online portals</li><li>Import consultants and customs brokers</li><li>Industry associations and trade bodies</li><li>Event circuit</li><li>Data-led cold outreach</li><li>Digital marketing and website conversions</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Platform live, first buyers next</h2></div>
+    <div class="bus c2">
+      <div class="n"><h3>Where we are</h3><ul><li>Beta platform live at invictusimc.com</li><li>Manufacturer registration started</li><li>Buyer interest and onboarding started</li><li>Focused categories: machine tools, plastic moulding and electronic parts</li></ul></div>
+      <div class="n gold"><h3>What funding unlocks in the next 24 months</h3><ul><li>About 35 buyers prototyped</li><li>First 10 delivered orders</li><li>Repeat orders from early buyers</li><li>A proven model for a seed round</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Others in this space go top down. We go bottom up</h2></div>
+    <div class="stack">
+      <div class="n"><div class="tblwrap"><table class="tbl">
+        <tr><th>Company</th><th>Focus</th><th>How Invictus differs</th></tr>
+        <tr><td>Zetwerk</td><td>Contract manufacturing for large OEMs and MNCs</td><td>We serve SME buyers with small orders</td></tr>
+        <tr><td>Karkhana.io</td><td>Electronics contract manufacturing in its own plant</td><td>Asset-light: any factory with idle capacity</td></tr>
+        <tr><td>Sevenloop</td><td>AI-enabled custom metal manufacturing and sourcing</td><td>Many categories, not one material</td></tr>
+        <tr><td>Bidso</td><td>Contract manufacturer for toys, scooters and baby products</td><td>Many categories, many factories</td></tr>
+        <tr><td>Moglix</td><td>B2B e-commerce for industrial MRO</td><td>We make to order, not resell catalogue items</td></tr>
+      </table></div></div>
+    </div>
+  </div></section>
+
+  <section class="s"><div class="w">
+    <div class="head"><h2>Team</h2></div>
+    <div class="stack">
+      <div class="n gold"><h3>Tejas Patil, Founder</h3><p>13 years in internet-native companies: a B2B seafood marketplace, a D2C import brand, early Swiggy, a B2B industrial machine marketplace and enterprise AI sales.</p><p style="margin-top:8px">Raftaarr: built a B2B industrial machine marketplace from zero as the first employee and reached ₹3 Cr GMV in 7 months.</p><p style="margin-top:8px">Now: building Invictus IMC solo, running manufacturer onboarding in the field and closing the first buyers myself.</p><p style="margin-top:8px">B.Tech, Industrial and Production Engineering, VIT Pune.</p></div>
+      <div class="n"><h3>First hires with funding</h3><ul><li>2 BDEs for manufacturers in Pune and Bangalore</li><li>A category lead</li><li>Sales and telecallers</li><li>A tech lead</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="close"><div class="w">
+    <div class="head" style="margin-bottom:0"><p class="big" style="font-family:var(--serif);font-size:clamp(34px,5.4vw,60px);line-height:1.12;color:var(--ink);max-width:760px;font-weight:400">Thank you</p></div>
+    <p style="margin:18px 0 24px">Tejas Patil, Invictus IMC<br/>www.invictusimc.com</p>
+    <a class="btn" href="mailto:tejas@invictusimc.com">tejas@invictusimc.com</a><a class="btn" href="tel:+919970134902" style="background:transparent;color:var(--ink);border:1px solid var(--ink)">+91 99701 34902</a>
+  </div></section>
+</main>
+<div class="foot"><a href="/privacy-policy">Privacy</a><a href="/terms">Terms</a><a href="/contact">Contact</a> &copy; 2026 Invictus IMC</div>
 
 <script>
 (function(){
-  var els=[].slice.call(document.querySelectorAll('[data-p]'));
-  var thread=document.getElementById('thread');
+  var page=document.getElementById('page'), fill=document.getElementById('fill');
+  var marks=[].slice.call(document.querySelectorAll('.head,.stack>.n,.bus,.bus>.n,.tree,.leaf'));
+  var cover=document.querySelector('.cover .in');
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function clamp(n){return Math.max(0,Math.min(1,n));}
   function upd(){
-    var vh=window.innerHeight;
-    els.forEach(function(e){
-      var p=1;
-      if(!reduce){var r=e.getBoundingClientRect();p=clamp((vh*0.95-r.top)/(Math.min(r.height,vh)*0.75));}
-      e.style.setProperty('--p',p.toFixed(3));
+    var vh=window.innerHeight, pr=page.getBoundingClientRect(), top=pr.top+window.scrollY;
+    var y=reduce?pr.height:Math.max(0,Math.min(pr.height,window.scrollY+vh*0.62-top));
+    fill.style.height=y+'px';
+    marks.forEach(function(el){
+      var r=el.getBoundingClientRect(), t=r.top+window.scrollY-top;
+      if(t+24<=y) el.classList.add('lit'); else el.classList.remove('lit');
     });
-    var max=document.documentElement.scrollHeight-vh;
-    thread.style.setProperty('--t',max>0?clamp(window.scrollY/max).toFixed(4):0);
+    if(!reduce&&cover) cover.style.transform='translateY('+Math.min(window.scrollY*0.18,60)+'px)';
   }
   var tick=false;
   window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;upd();});}},{passive:true});
-  window.addEventListener('resize',upd);
-  upd();
+  window.addEventListener('resize',upd); window.addEventListener('load',upd); upd();
 })();
 </script>
 </body>
